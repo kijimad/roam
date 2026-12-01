@@ -1,0 +1,201 @@
+:properties:
+:ID: 20261201T222256
+:end:
+#+title:      KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める
+#+date:       [2026-12-01 Tue 22:22]
+#+filetags:   :draft:permanent:
+#+identifier: 20261201T222256
+
+#+begin_comment
+(kd/denote-kdoc-rename)
+(kd/denote-format)
+
+====ポリシー。
+1ファイル1アイデア。
+1ファイルで内容を完結させる。
+常にほかのエントリとリンクする。
+自分の言葉を使う。
+参考文献を残しておく。
+文献メモの場合は、感想と混ぜないこと。1つのアイデアに反する
+ツェッテルカステンの議論に寄与するか。それで本を書けと言われて書けるか
+頭のなかやツェッテルカステンにある問いとどのようにかかわっているか
+エントリ間の接続を発見したら、接続エントリを追加する。カード間にあるリンクの関係を説明するカード。
+アイデアがまとまったらアウトラインエントリを作成する。リンクをまとめたエントリ。
+エントリを削除しない。古いカードのどこが悪いかを説明する新しいカードへのリンクを追加する。
+恐れずにカードを追加する。無意味の可能性があっても追加しておくことが重要。
+個人の感想・意思表明ではない。事実や書籍情報に基づいている
+
+====永久保存メモのルール。
+自分の言葉で書く。
+後から読み返して理解できる。
+他のメモと関連付ける。
+ひとつのメモにひとつのことだけを書く。
+メモの内容は1枚で完結させる。
+論文の中に組み込み、公表できるレベルである。
+
+====水準を満たす価値があるか。
+その情報がどういった文脈で使えるか。
+どの程度重要な情報か。
+そのページのどこが本当に必要な部分なのか。
+公表できるレベルの洞察を得られるか
+
+====フロー。
+1. 「走り書きメモ」「文献メモ」を書く
+2. 1日1回既存のメモを見て、自分自身の研究、思考、興味にどのように関係してくるかを見る
+3. 追加すべきものだけ追加する
+
+#+end_comment
+
+* この文書のステータス
+- 作成
+  - [ ] <署名>
+# (progn (kill-line -1) (insert (format "  - [X] %s 貴島" (format-time-string "%Y-%m-%d"))))
+- レビュー
+  - [ ] <署名>
+# (progn (kill-line -1) (insert (format "  - [X] %s 貴島" (format-time-string "%Y-%m-%d"))))
+
+# チェックリスト ================
+# 関連をつけた。
+# タイトルがフォーマット通りにつけられている。
+# 内容をブラウザに表示して読んだ(作成とレビューのチェックは同時にしない)。
+# 文脈なく読めるのを確認した。
+# おばあちゃんに説明できる。
+# いらない見出しを削除した。
+# タグを適切にした。
+# すべてのコメントを削除した。
+* 概要
+# 本文(見出しも設定する)
+
+Emacs に負の前置引数という概念がある。たとえば ~C-- C-f~ と打つと、 ~C-f~ を反転させて1文字前へ戻る。
+
+これがどういう仕組みなのか気になった。すべてのコマンドに逆向きの動きが定義されているとは思えない。
+
+* C--はシンボルの-を渡す
+
+~C-- C-f~ で何が起きているかを順に見ていく。
+
+~C--~ には、 ~M--~ と同じ ~negative-argument~ が割り当てられている。
+
+#+begin_src emacs-lisp :results verbatim
+  (list (key-binding (kbd "C--")) (key-binding (kbd "M--")))
+#+end_src
+
+#+RESULTS:
+#+begin_src
+(negative-argument negative-argument)
+#+end_src
+
+Emacs Lisp マニュアルによると、 ~M--~ が渡すのはシンボル ~-~ で、数値として読むと -1 になる。
+
+#+begin_src shell :results output
+  etc=$(emacs -Q --batch --eval '(princ data-directory)')
+  info -f "$etc/../../../info/elisp.info.gz" -n 'Prefix Command Arguments' -o - | sed -n '30,33p'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+   • The symbol ‘-’.  This indicates that ‘M--’ or ‘C-u -’ was typed,
+     without following digits.  The equivalent numeric value is −1, but
+     some commands make a distinction between the integer −1 and the
+     symbol ‘-’.
+#+end_src
+
+* 受け取り方はinteractiveの指定で決まる
+
+前置引数をどの形で受け取るかは、コマンドごとに ~interactive~ のフォーマットで決まる。指定には1文字のコードを書く。 ~p~ と書くと前置引数を数値に直して受け取る。 ~-~ は -1 になる。
+
+#+begin_src shell :results output
+  etc=$(emacs -Q --batch --eval '(princ data-directory)')
+  info -f "$etc/../../../info/elisp.info.gz" -n 'Interactive Codes' -o - | sed -n '172,174p'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+‘p’
+     The numeric prefix argument.  (Note that this ‘p’ is lower case.)
+     No I/O.
+#+end_src
+
+* forward-charは-1を足して戻る
+
+~C-f~ に割り当てられている ~forward-char~ の指定を見る。
+
+#+begin_src emacs-lisp :results verbatim
+  (interactive-form 'forward-char)
+#+end_src
+
+#+RESULTS:
+#+begin_src
+(interactive "^p")
+#+end_src
+
+~p~ を使っている[fn:1]。そのため ~C--~ のあとに ~C-f~ を押すと、 ~forward-char~ は -1 を受け取る。
+
+~forward-char~ は受け取った n をそのまま ~move_point~ に渡し、第2引数には前向きを表す 1 を渡す。
+
+#+caption: Emacs 31.1 の src/cmds.c の forward-char
+#+begin_src git-permalink :wrap src c
+https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L78-L81
+#+end_src
+
+#+RESULTS:
+#+begin_src c
+    (Lisp_Object n)
+  {
+    return move_point (n, 1);
+  }
+#+end_src
+
+~move_point~ は第2引数が前向きなら、今の位置に n をそのまま足す。-1 を足すので1文字前へ戻る。
+
+#+caption: Emacs 31.1 の src/cmds.c の move_point (n, forward)
+#+begin_src git-permalink :wrap src c
+https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L52
+#+end_src
+
+#+RESULTS:
+#+begin_src c
+    new_point = PT + (forward ? XFIXNUM (n) : - XFIXNUM (n));
+#+end_src
+
+* 逆向きにできるのは一部のコマンドだけ
+
+以上で見たように、 ~forward-char~ は引数を位置にそのまま足すので、逆の操作を定義せずに逆向きを表現できる。引数をこのように計算に使うコマンドなら、同じように逆向きを表現できるだろう。しかし、そういう種類の操作は限られているように見える。
+
+Emacs マニュアルには、負の引数で逆向きに動くのは、引数を繰り返し回数として読む一部のコマンドだけだと書かれている。
+
+#+begin_src shell :results output
+  etc=$(emacs -Q --batch --eval '(princ data-directory)')
+  info -f "$etc/../../../info/emacs.info.gz" -n 'Arguments' -o - | sed -n '8,13p'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+“numeric argument” (also called a “prefix argument”).  Some commands
+interpret the argument as a repetition count.  For example, giving ‘C-f’
+an argument of ten causes it to move point forward by ten characters
+instead of one.  With these commands, no argument is equivalent to an
+argument of one, and negative arguments cause them to move or act in the
+opposite direction.
+#+end_src
+
+* 関連
+# 関連するエントリ。書いているファイルから見て、なぜ関連させたか書く。意味のあるつながりを意識的につくる。
+# [引用、整合性、どう説明できるか、矛盾、補っているか、以前聞いたこと、対立、修正、補足、付け加え、組み合わせ、疑問]
+# また、現在はリンクが見つからなくてもこういった切り口で将来関連させられそうな項目を書いておく
+# [類推、未解決、具体例、追加調査、理由、動機、検証]
+# 横に類推するか、上に抽象化するか、下に具体化するか
+# 並べたメモに「何が同じか」「何が違うか」「なぜ違うのか」を問う。「なぜ」の答えや問いを説明に書くと、自分の考えになる
+# 本のメモは、自分のプロジェクトのメモと並べるとよい。一般論が自分の経験にどう当てはまったかを書ける
+
+抽象。
+
+- 引数の符号を足し算にそのまま流すと、逆の操作を別に書かなくて済む
+
+関連。
+
+- 前提: [[id:20261018T122448][KDOC 703: Emacs Lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める]]。 ~"p"~ で前置引数が数値になるのは、この ~interactive~ の仕組みによる
+
+* Footnotes
+
+[fn:1] ~"^p"~ の ~^~ は別の機能のための印で、Shift を押しながら ~C-f~ を打つと範囲選択になるようにしている。
