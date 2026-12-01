@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-01 火 23:55 -->
+<!-- 2026-12-02 水 00:01 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める</title>
@@ -22,24 +22,27 @@
 </div>
 <div id="content" class="content">
 <h1 class="title">KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める</h1>
-<div id="outline-container-orgb9f1d1f" class="outline-2">
-<h2 id="orgb9f1d1f"><a href="#orgb9f1d1f">この文書のステータス</a></h2>
-<div class="outline-text-2" id="text-orgb9f1d1f">
+<div id="outline-container-org3c978c5" class="outline-2">
+<h2 id="org3c978c5"><a href="#org3c978c5">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org3c978c5">
 <ul class="org-ul">
 <li>作成
 <ul class="org-ul">
-<li class="on"><input type='checkbox' checked='checked' /> 2026-12-01 貴島</li>
+<li class="off"><input type='checkbox' /> &lt;署名&gt;</li>
 </ul></li>
+</ul>
+
+<ul class="org-ul">
 <li>レビュー
 <ul class="org-ul">
-<li class="on"><input type='checkbox' checked='checked' /> 2026-12-01 貴島</li>
+<li class="off"><input type='checkbox' /> &lt;署名&gt;</li>
 </ul></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org3264294" class="outline-2">
-<h2 id="org3264294"><a href="#org3264294">概要</a></h2>
-<div class="outline-text-2" id="text-org3264294">
+<div id="outline-container-org0415498" class="outline-2">
+<h2 id="org0415498"><a href="#org0415498">概要</a></h2>
+<div class="outline-text-2" id="text-org0415498">
 <p>
 Emacs に負の前置引数という概念がある。たとえば <code>C-- C-f</code> と打つと、 <code>C-f</code> を反転させて1文字前へ戻る。
 </p>
@@ -49,9 +52,9 @@ Emacs に負の前置引数という概念がある。たとえば <code>C-- C-f
 </p>
 </div>
 </div>
-<div id="outline-container-org7680bd3" class="outline-2">
-<h2 id="org7680bd3"><a href="#org7680bd3"><code>C--</code> はシンボルの <code>-</code> を渡す</a></h2>
-<div class="outline-text-2" id="text-org7680bd3">
+<div id="outline-container-org80158fb" class="outline-2">
+<h2 id="org80158fb"><a href="#org80158fb">C&ndash;はシンボルの-を渡す</a></h2>
+<div class="outline-text-2" id="text-org80158fb">
 <p>
 <code>C-- C-f</code> で何が起きているかを順に見ていく。
 </p>
@@ -89,9 +92,9 @@ info -f "$etc/../../../info/elisp.info.gz" -n 'Prefix Command Arguments' -o - | 
 </div>
 </div>
 </div>
-<div id="outline-container-org4d6319d" class="outline-2">
-<h2 id="org4d6319d"><a href="#org4d6319d">受け取り方はinteractiveの指定で決まる</a></h2>
-<div class="outline-text-2" id="text-org4d6319d">
+<div id="outline-container-org0ff37e0" class="outline-2">
+<h2 id="org0ff37e0"><a href="#org0ff37e0">受け取り方はinteractiveの指定で決まる</a></h2>
+<div class="outline-text-2" id="text-org0ff37e0">
 <p>
 前置引数をどの形で受け取るかは、コマンドごとに <code>interactive</code> のフォーマットで決まる。指定には1文字のコードを書く。 <code>p</code> と書くと前置引数を数値に直して受け取る。 <code>-</code> は -1 になる。
 </p>
@@ -110,9 +113,9 @@ info -f "$etc/../../../info/elisp.info.gz" -n 'Interactive Codes' -o - | sed -n 
 </div>
 </div>
 </div>
-<div id="outline-container-orga70d9ab" class="outline-2">
-<h2 id="orga70d9ab"><a href="#orga70d9ab">forward-charは-1を足して戻る</a></h2>
-<div class="outline-text-2" id="text-orga70d9ab">
+<div id="outline-container-org4d45792" class="outline-2">
+<h2 id="org4d45792"><a href="#org4d45792">forward-charは-1を足して戻る</a></h2>
+<div class="outline-text-2" id="text-org4d45792">
 <p>
 <code>C-f</code> に割り当てられている <code>forward-char</code> の指定を見る。
 </p>
@@ -163,9 +166,9 @@ info -f "$etc/../../../info/elisp.info.gz" -n 'Interactive Codes' -o - | sed -n 
 </div>
 </div>
 </div>
-<div id="outline-container-orge58377a" class="outline-2">
-<h2 id="orge58377a"><a href="#orge58377a">逆向きにできるのは一部のコマンドだけ</a></h2>
-<div class="outline-text-2" id="text-orge58377a">
+<div id="outline-container-org63215c8" class="outline-2">
+<h2 id="org63215c8"><a href="#org63215c8">逆向きにできるのは一部のコマンドだけ</a></h2>
+<div class="outline-text-2" id="text-org63215c8">
 <p>
 以上で見たように、 <code>forward-char</code> は引数を位置にそのまま足すので、逆の操作を定義せずに逆向きを表現できる。引数をこのように計算に使うコマンドなら、同じように逆向きを表現できるだろう。しかし、そういう種類の操作は限られているように見える。
 </p>
@@ -191,9 +194,9 @@ opposite direction.
 </div>
 </div>
 </div>
-<div id="outline-container-org8fdf774" class="outline-2">
-<h2 id="org8fdf774"><a href="#org8fdf774">関連</a></h2>
-<div class="outline-text-2" id="text-org8fdf774">
+<div id="outline-container-orgb80b491" class="outline-2">
+<h2 id="orgb80b491"><a href="#orgb80b491">関連</a></h2>
+<div class="outline-text-2" id="text-orgb80b491">
 <p>
 抽象。
 </p>
