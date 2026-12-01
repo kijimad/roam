@@ -3,6 +3,9 @@ FROM ubuntu:26.04 AS builder
 
 WORKDIR /roam
 
+ARG UBUNTU_MIRROR=http://azure.archive.ubuntu.com/ubuntu/
+RUN sed -i "s|http://archive.ubuntu.com/ubuntu/|${UBUNTU_MIRROR}|; s|http://security.ubuntu.com/ubuntu/|${UBUNTU_MIRROR}|" /etc/apt/sources.list.d/ubuntu.sources
+
 RUN apt -y update && \
     apt -y install \
     make \
@@ -83,6 +86,9 @@ COPY prh.yml ./
 # pandoc ================
 FROM ubuntu:26.04 AS pandoc
 ENV DEBIAN_FRONTEND=noninteractive
+
+ARG UBUNTU_MIRROR=http://azure.archive.ubuntu.com/ubuntu/
+RUN sed -i "s|http://archive.ubuntu.com/ubuntu/|${UBUNTU_MIRROR}|; s|http://security.ubuntu.com/ubuntu/|${UBUNTU_MIRROR}|" /etc/apt/sources.list.d/ubuntu.sources
 
 RUN apt update && \
     apt install \
