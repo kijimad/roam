@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-01 火 23:45 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める</title>
+<meta name="author" content="kijimaD" />
+<meta name="generator" content="Org Mode" />
+<link rel='shortcut icon' type='image/x-icon' href='https://kijimad.github.io/roam/favicon.ico' /><link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' media='print' onload='this.media="all"' /><link rel='preload' href='https://kijimad.github.io/roam/css/fonts/izumi16.woff2' as='font' type='font/woff2' crossorigin /><link rel='stylesheet' href='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/base16/gruvbox-dark-medium.min.css' /><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/haskell.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/clojure.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/scala.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/lisp.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/dockerfile.min.js'></script><script>addEventListener('DOMContentLoaded', () => {
+  if (!window.hljs) return;
+  hljs.configure({languageDetectRe: /\bsrc-([\w-]+)\b/i});
+  hljs.unregisterLanguage('shell');
+  hljs.registerAliases(['shell', 'sh'], {languageName: 'bash'});
+  hljs.registerAliases(['emacs-lisp', 'elisp'], {languageName: 'lisp'});
+  hljs.highlightAll();
+});</script><link rel='stylesheet' href='https://kijimad.github.io/roam/css/site.css' /><link rel='stylesheet' href='https://kijimad.github.io/roam/css/code.css' />
+</head>
+<body>
+<div id="preamble" class="status">
+<div><div class="header"><div class="container"><div class="row"><div class="col-sm-12 col-md-12"><nav class="navbar navbar-light"/></div></div></div></div></div>
+</div>
+<div id="content" class="content">
+<h1 class="title">KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める</h1>
+<div id="outline-container-org3388ba9" class="outline-2">
+<h2 id="org3388ba9"><a href="#org3388ba9">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org3388ba9">
+<ul class="org-ul">
+<li>作成
+<ul class="org-ul">
+<li class="off"><input type='checkbox' /> &lt;署名&gt;</li>
+</ul></li>
+<li>レビュー
+<ul class="org-ul">
+<li class="off"><input type='checkbox' /> &lt;署名&gt;</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org29e9816" class="outline-2">
+<h2 id="org29e9816"><a href="#org29e9816">概要</a></h2>
+<div class="outline-text-2" id="text-org29e9816">
+<p>
+Emacs に負の前置引数という概念がある。たとえば <code>C-- C-f</code> と打つと、 <code>C-f</code> を反転させて1文字前へ戻る。
+</p>
+
+<p>
+これがどういう仕組みなのか気になった。すべてのコマンドに逆向きの動きが定義されているとは思えない。
+</p>
+</div>
+</div>
+<div id="outline-container-orgf37e38b" class="outline-2">
+<h2 id="orgf37e38b"><a href="#orgf37e38b">C&ndash;はシンボルの-を渡す</a></h2>
+<div class="outline-text-2" id="text-orgf37e38b">
+<p>
+<code>C-- C-f</code> で何が起きているかを順に見ていく。
+</p>
+
+<p>
+<code>C--</code> には、 <code>M--</code> と同じ <code>negative-argument</code> が割り当てられている。
+</p>
+
+<div class="org-src-container">
+<pre class="src src-emacs-lisp"><code>(list (key-binding (kbd "C--")) (key-binding (kbd "M--")))
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-nil"><code>(negative-argument negative-argument)
+</code></pre>
+</div>
+
+<p>
+Emacs Lisp マニュアルによると、 <code>M--</code> が渡すのはシンボル <code>-</code> で、数値として読むと -1 になる。
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
+info -f "$etc/../../../info/elisp.info.gz" -n 'Prefix Command Arguments' -o - | sed -n '30,33p'
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-nil"><code>• The symbol ‘-’.  This indicates that ‘M--’ or ‘C-u -’ was typed,
+  without following digits.  The equivalent numeric value is −1, but
+  some commands make a distinction between the integer −1 and the
+  symbol ‘-’.
+</code></pre>
+</div>
+</div>
+</div>
+<div id="outline-container-orgafb687f" class="outline-2">
+<h2 id="orgafb687f"><a href="#orgafb687f">受け取り方はinteractiveの指定で決まる</a></h2>
+<div class="outline-text-2" id="text-orgafb687f">
+<p>
+前置引数をどの形で受け取るかは、コマンドごとに <code>interactive</code> のフォーマットで決まる。指定には1文字のコードを書く。 <code>p</code> と書くと前置引数を数値に直して受け取る。 <code>-</code> は -1 になる。
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
+info -f "$etc/../../../info/elisp.info.gz" -n 'Interactive Codes' -o - | sed -n '172,174p'
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-nil"><code>‘p’
+     The numeric prefix argument.  (Note that this ‘p’ is lower case.)
+     No I/O.
+</code></pre>
+</div>
+</div>
+</div>
+<div id="outline-container-org1884e6b" class="outline-2">
+<h2 id="org1884e6b"><a href="#org1884e6b">forward-charは-1を足して戻る</a></h2>
+<div class="outline-text-2" id="text-org1884e6b">
+<p>
+<code>C-f</code> に割り当てられている <code>forward-char</code> の指定を見る。
+</p>
+
+<div class="org-src-container">
+<pre class="src src-emacs-lisp"><code>(interactive-form 'forward-char)
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-nil"><code>(interactive "^p")
+</code></pre>
+</div>
+
+<p>
+<code>p</code> を使っている<sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>。そのため <code>C--</code> のあとに <code>C-f</code> を押すと、 <code>forward-char</code> は -1 を受け取る。
+</p>
+
+<p>
+<code>forward-char</code> は受け取った n をそのまま <code>move_point</code> に渡し、第2引数には前向きを表す 1 を渡す。
+</p>
+
+<div class="org-src-container">
+<label class="org-src-name"><span class="listing-number">Listing 1: </span>Emacs 31.1 の src/cmds.c の forward-char</label><pre class="src src-git-permalink"><code>https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L78-L81
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-c"><code>  (Lisp_Object n)
+{
+  return move_point (n, 1);
+}
+</code></pre>
+</div>
+
+<p>
+<code>move_point</code> は第2引数が前向きなら、今の位置に n をそのまま足す。-1 を足すので1文字前へ戻る。
+</p>
+
+<div class="org-src-container">
+<label class="org-src-name"><span class="listing-number">Listing 2: </span>Emacs 31.1 の src/cmds.c の move_point (n, forward)</label><pre class="src src-git-permalink"><code>https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L52
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-c"><code>new_point = PT + (forward ? XFIXNUM (n) : - XFIXNUM (n));
+</code></pre>
+</div>
+</div>
+</div>
+<div id="outline-container-org91b1c7c" class="outline-2">
+<h2 id="org91b1c7c"><a href="#org91b1c7c">逆向きにできるのは一部のコマンドだけ</a></h2>
+<div class="outline-text-2" id="text-org91b1c7c">
+<p>
+以上で見たように、 <code>forward-char</code> は引数を位置にそのまま足すので、逆の操作を定義せずに逆向きを表現できる。引数をこのように計算に使うコマンドなら、同じように逆向きを表現できるだろう。しかし、そういう種類の操作は限られているように見える。
+</p>
+
+<p>
+Emacs マニュアルには、負の引数で逆向きに動くのは、引数を繰り返し回数として読む一部のコマンドだけだと書かれている。
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
+info -f "$etc/../../../info/emacs.info.gz" -n 'Arguments' -o - | sed -n '8,13p'
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-nil"><code>“numeric argument” (also called a “prefix argument”).  Some commands
+interpret the argument as a repetition count.  For example, giving ‘C-f’
+an argument of ten causes it to move point forward by ten characters
+instead of one.  With these commands, no argument is equivalent to an
+argument of one, and negative arguments cause them to move or act in the
+opposite direction.
+</code></pre>
+</div>
+</div>
+</div>
+<div id="outline-container-orgcabbcbe" class="outline-2">
+<h2 id="orgcabbcbe"><a href="#orgcabbcbe">関連</a></h2>
+<div class="outline-text-2" id="text-orgcabbcbe">
+<p>
+抽象。
+</p>
+
+<ul class="org-ul">
+<li>引数の符号を足し算にそのまま流すと、逆の操作を別に書かなくて済む</li>
+</ul>
+
+<p>
+関連。
+</p>
+
+<ul class="org-ul">
+<li>前提: <a href="20261018T122448--kdoc-703-emacs-lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める__permanent.html#ID-20261018T122448">KDOC 703: Emacs Lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める</a>。 <code>"p"</code> で前置引数が数値になるのは、この <code>interactive</code> の仕組みによる</li>
+</ul>
+</div>
+</div>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<code>"^p"</code> の <code>^</code> は別の機能のための印で、Shift を押しながら <code>C-f</code> を打つと範囲選択できるようにしている。
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+<footer class="footer py-3"><div class="container"><div class="row "><div class="col-md-4"></div><div class="col-sm col-md"><nav class="navbar"><a class="nav-link text-secondary small px-0" href="./index.html">Insomnia</a><a class="nav-link text-secondary small px-0" href="./sitemap.html">Sitemap</a><a class="nav-link text-secondary small px-0" href="https://github.com/kijimaD/roam">Repository</a><a class="nav-link text-secondary small px-0" href="https://github.com/kijimaD">@kijimaD</a></nav></div><div class="col-md-4"></div></div></div></footer>
+</div>
+</body>
+</html>
