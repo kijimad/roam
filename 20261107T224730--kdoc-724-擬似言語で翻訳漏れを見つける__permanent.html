@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- 2026-12-14 月 01:11 -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KDOC 724: 擬似言語で翻訳漏れを見つける</title>
+<meta name="author" content="kijimaD" />
+<meta name="generator" content="Org Mode" />
+<link rel='shortcut icon' type='image/x-icon' href='https://kijimad.github.io/roam/favicon.ico' /><link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' media='print' onload='this.media="all"' /><link rel='preload' href='https://kijimad.github.io/roam/css/fonts/izumi16.woff2' as='font' type='font/woff2' crossorigin /><link rel='stylesheet' href='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/base16/gruvbox-dark-medium.min.css' /><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/haskell.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/clojure.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/scala.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/lisp.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/dockerfile.min.js'></script><script>addEventListener('DOMContentLoaded', () => {
+  if (!window.hljs) return;
+  hljs.configure({languageDetectRe: /\bsrc-([\w-]+)\b/i});
+  hljs.unregisterLanguage('shell');
+  hljs.registerAliases(['shell', 'sh'], {languageName: 'bash'});
+  hljs.registerAliases(['emacs-lisp', 'elisp'], {languageName: 'lisp'});
+  hljs.highlightAll();
+});</script><link rel='stylesheet' href='https://kijimad.github.io/roam/css/site.css' /><link rel='stylesheet' href='https://kijimad.github.io/roam/css/code.css' />
+</head>
+<body>
+<div id="preamble" class="status">
+<div><div class="header"><div class="container"><div class="row"><div class="col-sm-12 col-md-12"><nav class="navbar navbar-light"/></div></div></div></div></div>
+</div>
+<div id="content" class="content">
+<h1 class="title">KDOC 724: 擬似言語で翻訳漏れを見つける</h1>
+<div id="outline-container-org6b51fb8" class="outline-2">
+<h2 id="org6b51fb8"><a href="#org6b51fb8">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org6b51fb8">
+<ul class="org-ul">
+<li>作成
+<ul class="org-ul">
+<li class="on"><input type='checkbox' checked='checked' /> 2026-12-13 貴島</li>
+</ul></li>
+<li>レビュー
+<ul class="org-ul">
+<li class="on"><input type='checkbox' checked='checked' /> 2026-12-13 貴島</li>
+</ul></li>
+</ul>
+</div>
+</div>
+<div id="outline-container-org6b7fc88" class="outline-2">
+<h2 id="org6b7fc88"><a href="#org6b7fc88">概要</a></h2>
+<div class="outline-text-2" id="text-org6b7fc88">
+<p>
+開発しているゲームで国際化対応したのだが、翻訳漏れがいくつかあった。対策のために、擬似言語による検査を導入した。
+</p>
+
+<ul class="org-ul">
+<li><a href="https://learn.microsoft.com/ja-jp/globalization/methodology/pseudolocalization">擬似ローカライズ - Microsoft Learn</a></li>
+<li><a href="https://github.com/kijimad/ruins/pull/939">https://github.com/kijimad/ruins/pull/939</a></li>
+</ul>
+
+<p>
+訳を通さずに画面へ出る翻訳漏れの文字列を見つけにくかった。訳が辞書にあるかを調べるだけでは、訳の関数を通らなかった文字列を検知できない。
+</p>
+
+<p>
+そこで、元の文字列をひと目で分かる形へ変える擬似言語に切り替えられるようにした。訳を通った文字列は変わり、漏れた文字列だけが元のまま残る。たとえば Attack という文字列は、変え方によって次のように見える。
+</p>
+
+<table class="table" data-bs-theme="dark">
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">変え方</th>
+<th scope="col" class="org-left">訳を通った</th>
+<th scope="col" class="org-left">漏れた</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">英字を全角に写す</td>
+<td class="org-left">Ａｔｔａｃｋ</td>
+<td class="org-left">Attack</td>
+</tr>
+
+<tr>
+<td class="org-left">記号付きの文字に写す</td>
+<td class="org-left">Àţţàçķ</td>
+<td class="org-left">Attack</td>
+</tr>
+
+<tr>
+<td class="org-left">括弧で囲む</td>
+<td class="org-left">[Attack]</td>
+<td class="org-left">Attack</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+漏れの原因には、id をそのまま表示する、訳の関数に通し忘れる、組み立てた文字列の一部だけ訳さないなどがある。どの原因でも結果で目立つので、目視と検査のどちらでも見つけやすい。
+</p>
+</div>
+</div>
+<div id="outline-container-orgd9d6d2e" class="outline-2">
+<h2 id="orgd9d6d2e"><a href="#orgd9d6d2e">関連</a></h2>
+<div class="outline-text-2" id="text-orgd9d6d2e">
+<p>
+抽象。
+</p>
+
+<ul class="org-ul">
+<li>変換を通ったものに印を付けておくと、通らなかったものが結果から浮かび上がる</li>
+</ul>
+
+<p>
+関連。
+</p>
+
+<ul class="org-ul">
+<li><a href="20231128T074518--kdoc-59-ecsを使ってrpgを作る__project.html#ID-20231128T074518">KDOC 59: ECSを使ってRPGを作る</a>。擬似言語で翻訳漏れを見つけたプロジェクト</li>
+<li><a href="20260117T190135--kdoc-532-deadcodego公式のほうを使って未使用の公開関数を検知する__permanent.html#ID-20260117T190135">KDOC 532: deadcode(Go公式のほう)を使って未使用の公開関数を検知する</a>。どちらも既存の検査がこぼすものを別の方式で捕まえる。あちらはコードの到達可能性で、こちらは描画の結果で見る</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="postamble" class="status">
+<footer class="footer py-3"><div class="container"><div class="row "><div class="col-md-4"></div><div class="col-sm col-md"><nav class="navbar"><a class="nav-link text-secondary small px-0" href="./index.html">Insomnia</a><a class="nav-link text-secondary small px-0" href="./sitemap.html">Sitemap</a><a class="nav-link text-secondary small px-0" href="https://github.com/kijimaD/roam">Repository</a><a class="nav-link text-secondary small px-0" href="https://github.com/kijimaD">@kijimaD</a></nav></div><div class="col-md-4"></div></div></div></footer>
+</div>
+</body>
+</html>

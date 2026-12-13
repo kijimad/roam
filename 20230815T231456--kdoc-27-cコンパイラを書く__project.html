@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-02 水 08:55 -->
+<!-- 2026-12-14 月 01:12 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KDOC 27: Cコンパイラを書く</title>
@@ -22,18 +22,18 @@
 </div>
 <div id="content" class="content">
 <h1 class="title">KDOC 27: Cコンパイラを書く</h1>
-<div id="outline-container-orgbf607cc" class="outline-2">
-<h2 id="orgbf607cc"><a href="#orgbf607cc">この文書のステータス</a></h2>
-<div class="outline-text-2" id="text-orgbf607cc">
+<div id="outline-container-org0362e92" class="outline-2">
+<h2 id="org0362e92"><a href="#org0362e92">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org0362e92">
 <ul class="org-ul">
 <li class="on"><input type='checkbox' checked='checked' /> 作成</li>
 <li class="on"><input type='checkbox' checked='checked' /> レビュー</li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org2cbacfb" class="outline-2">
-<h2 id="org2cbacfb"><a href="#org2cbacfb"><span class="done CLOSE">CLOSE</span> プロジェクトのステータス</a></h2>
-<div class="outline-text-2" id="text-org2cbacfb">
+<div id="outline-container-orgf0d7713" class="outline-2">
+<h2 id="orgf0d7713"><a href="#orgf0d7713"><span class="done CLOSE">CLOSE</span> プロジェクトのステータス</a></h2>
+<div class="outline-text-2" id="text-orgf0d7713">
 <p>
 プロジェクトは終了である。
 </p>
@@ -43,9 +43,9 @@
 </p>
 </div>
 </div>
-<div id="outline-container-org24aa3aa" class="outline-2">
-<h2 id="org24aa3aa"><a href="#org24aa3aa">概要</a></h2>
-<div class="outline-text-2" id="text-org24aa3aa">
+<div id="outline-container-orge5c5ce3" class="outline-2">
+<h2 id="orge5c5ce3"><a href="#orge5c5ce3">概要</a></h2>
+<div class="outline-text-2" id="text-orge5c5ce3">
 <p>
 compilerを作成する。自作言語だとだるくなるので、C言語の言語仕様でコンパイラを作る。8ccを参考にする。
 </p>
@@ -56,37 +56,37 @@ compilerを作成する。自作言語だとだるくなるので、C言語の�
 </ul>
 </div>
 </div>
-<div id="outline-container-orge04ace3" class="outline-2">
-<h2 id="orge04ace3"><a href="#orge04ace3">導入</a></h2>
-<div class="outline-text-2" id="text-orge04ace3">
+<div id="outline-container-orgb7917be" class="outline-2">
+<h2 id="orgb7917be"><a href="#orgb7917be">導入</a></h2>
+<div class="outline-text-2" id="text-orgb7917be">
 <p>
 背景。
 </p>
 </div>
 </div>
-<div id="outline-container-org3d71a25" class="outline-2">
-<h2 id="org3d71a25"><a href="#org3d71a25">Tasks</a></h2>
-<div class="outline-text-2" id="text-org3d71a25">
+<div id="outline-container-org11abc95" class="outline-2">
+<h2 id="org11abc95"><a href="#org11abc95">Tasks</a></h2>
+<div class="outline-text-2" id="text-org11abc95">
 </div>
-<div id="outline-container-org1ac5fff" class="outline-3">
-<h3 id="org1ac5fff"><a href="#org1ac5fff"><span class="done CLOSE">CLOSE</span> 8ccを読む</a></h3>
-<div class="outline-text-3" id="text-org1ac5fff">
+<div id="outline-container-org394244e" class="outline-3">
+<h3 id="org394244e"><a href="#org394244e"><span class="done CLOSE">CLOSE</span> 8ccを読む</a></h3>
+<div class="outline-text-3" id="text-org394244e">
 <p>
 まず全体像を把握する。
 </p>
 </div>
 </div>
-<div id="outline-container-org22838c8" class="outline-3">
-<h3 id="org22838c8"><a href="#org22838c8"><span class="done CLOSE">CLOSE</span> 終端のチェックをやる</a></h3>
-<div class="outline-text-3" id="text-org22838c8">
+<div id="outline-container-org181f31d" class="outline-3">
+<h3 id="org181f31d"><a href="#org181f31d"><span class="done CLOSE">CLOSE</span> 終端のチェックをやる</a></h3>
+<div class="outline-text-3" id="text-org181f31d">
 <p>
 セミコロンをチェックする。
 </p>
 </div>
 </div>
-<div id="outline-container-org737052e" class="outline-3">
-<h3 id="org737052e"><a href="#org737052e"><span class="done CLOSE">CLOSE</span> 変数宣言まわりで式の評価順が間違っているのを直す</a></h3>
-<div class="outline-text-3" id="text-org737052e">
+<div id="outline-container-org65c5e70" class="outline-3">
+<h3 id="org65c5e70"><a href="#org65c5e70"><span class="done CLOSE">CLOSE</span> 変数宣言まわりで式の評価順が間違っているのを直す</a></h3>
+<div class="outline-text-3" id="text-org65c5e70">
 <p>
 なぜか違う値になる。
 </p>
@@ -112,78 +112,78 @@ mymain:
 </div>
 </div>
 </div>
-<div id="outline-container-orgeec7c21" class="outline-3">
-<h3 id="orgeec7c21"><a href="#orgeec7c21"><span class="done CLOSE">CLOSE</span> identの許容文字を明示する</a></h3>
-<div class="outline-text-3" id="text-orgeec7c21">
+<div id="outline-container-org9e3d4c2" class="outline-3">
+<h3 id="org9e3d4c2"><a href="#org9e3d4c2"><span class="done CLOSE">CLOSE</span> identの許容文字を明示する</a></h3>
+<div class="outline-text-3" id="text-org9e3d4c2">
 <p>
 小文字、大文字、アンダースコアのみにする。
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org66db669" class="outline-2">
-<h2 id="org66db669"><a href="#org66db669">Archives</a></h2>
-<div class="outline-text-2" id="text-org66db669">
+<div id="outline-container-org2dd08cd" class="outline-2">
+<h2 id="org2dd08cd"><a href="#org2dd08cd">Archives</a></h2>
+<div class="outline-text-2" id="text-org2dd08cd">
 </div>
-<div id="outline-container-org9722c8e" class="outline-3">
-<h3 id="org9722c8e"><a href="#org9722c8e"><span class="done DONE">DONE</span> 関数呼び出しを実装する</a></h3>
-<div class="outline-text-3" id="text-org9722c8e">
+<div id="outline-container-orgc80a3f6" class="outline-3">
+<h3 id="orgc80a3f6"><a href="#orgc80a3f6"><span class="done DONE">DONE</span> 関数呼び出しを実装する</a></h3>
+<div class="outline-text-3" id="text-orgc80a3f6">
 <p>
 関数定義は後でやる。
 </p>
 </div>
 </div>
-<div id="outline-container-orga6be229" class="outline-3">
-<h3 id="orga6be229"><a href="#orga6be229"><span class="done DONE">DONE</span> charを実装する</a></h3>
-<div class="outline-text-3" id="text-orga6be229">
+<div id="outline-container-orgde6523e" class="outline-3">
+<h3 id="orgde6523e"><a href="#orgde6523e"><span class="done DONE">DONE</span> charを実装する</a></h3>
+<div class="outline-text-3" id="text-orgde6523e">
 <p>
 文字列と同じ感じでいけそう。
 </p>
 </div>
 </div>
-<div id="outline-container-org61ef731" class="outline-3">
-<h3 id="org61ef731"><a href="#org61ef731"><span class="done DONE">DONE</span> 文字列のテスト落ちを直す</a></h3>
-<div class="outline-text-3" id="text-org61ef731">
+<div id="outline-container-org0f23b28" class="outline-3">
+<h3 id="org0f23b28"><a href="#org0f23b28"><span class="done DONE">DONE</span> 文字列のテスト落ちを直す</a></h3>
+<div class="outline-text-3" id="text-org0f23b28">
 <p>
 テスト用のCの関数がintを返すようになっているから、文字列は返せないんだな。8ccではASTで文字列を返すようになっているので、同じ感じにする。
 </p>
 </div>
 </div>
-<div id="outline-container-orge8103eb" class="outline-3">
-<h3 id="orge8103eb"><a href="#orge8103eb"><span class="done DONE">DONE</span> identを直す</a></h3>
-<div class="outline-text-3" id="text-orge8103eb">
+<div id="outline-container-org9aa3937" class="outline-3">
+<h3 id="org9aa3937"><a href="#org9aa3937"><span class="done DONE">DONE</span> identを直す</a></h3>
+<div class="outline-text-3" id="text-org9aa3937">
 <p>
 envが初期状態のままになっているようだ。分岐の箇所を間違っていた。
 </p>
 </div>
 </div>
-<div id="outline-container-orgddc77cc" class="outline-3">
-<h3 id="orgddc77cc"><a href="#orgddc77cc"><span class="done DONE">DONE</span> stringを直す</a></h3>
-<div class="outline-text-3" id="text-orgddc77cc">
+<div id="outline-container-orgbc438b4" class="outline-3">
+<h3 id="orgbc438b4"><a href="#orgbc438b4"><span class="done DONE">DONE</span> stringを直す</a></h3>
+<div class="outline-text-3" id="text-orgbc438b4">
 <p>
 データラベルが必要。
 </p>
 </div>
 </div>
-<div id="outline-container-orgebe3d7c" class="outline-3">
-<h3 id="orgebe3d7c"><a href="#orgebe3d7c"><span class="done DONE">DONE</span> 文字列テストを書き直す</a></h3>
-<div class="outline-text-3" id="text-orgebe3d7c">
+<div id="outline-container-orgbf727ad" class="outline-3">
+<h3 id="orgbf727ad"><a href="#orgbf727ad"><span class="done DONE">DONE</span> 文字列テストを書き直す</a></h3>
+<div class="outline-text-3" id="text-orgbf727ad">
 <p>
 printf関数を使って文字列テストをやる。
 </p>
 </div>
 </div>
-<div id="outline-container-orgb63ff10" class="outline-3">
-<h3 id="orgb63ff10"><a href="#orgb63ff10"><span class="done DONE">DONE</span> lexerまわりのリファクタ</a></h3>
-<div class="outline-text-3" id="text-orgb63ff10">
+<div id="outline-container-org645c857" class="outline-3">
+<h3 id="org645c857"><a href="#org645c857"><span class="done DONE">DONE</span> lexerまわりのリファクタ</a></h3>
+<div class="outline-text-3" id="text-org645c857">
 <p>
 細かいやつ。
 </p>
 </div>
 </div>
-<div id="outline-container-orgdc37d31" class="outline-3">
-<h3 id="orgdc37d31"><a href="#orgdc37d31"><span class="done CLOSE">CLOSE</span> DeclStatementは中置演算子で書けないか</a></h3>
-<div class="outline-text-3" id="text-orgdc37d31">
+<div id="outline-container-org957d815" class="outline-3">
+<h3 id="org957d815"><a href="#org957d815"><span class="done CLOSE">CLOSE</span> DeclStatementは中置演算子で書けないか</a></h3>
+<div class="outline-text-3" id="text-org957d815">
 <p>
 いや、今のコミット時点の8ccと同じように合わせておくのが安全そう。いきなり大変になるし。
 </p>
@@ -213,17 +213,17 @@ int a &ldquo;=&rdquo; 2
 </ul>
 </div>
 </div>
-<div id="outline-container-orgb01fc31" class="outline-3">
-<h3 id="orgb01fc31"><a href="#orgb01fc31"><span class="done DONE">DONE</span> astのidentをvarにする</a></h3>
-<div class="outline-text-3" id="text-orgb01fc31">
+<div id="outline-container-orgf7e6fc5" class="outline-3">
+<h3 id="orgf7e6fc5"><a href="#orgf7e6fc5"><span class="done DONE">DONE</span> astのidentをvarにする</a></h3>
+<div class="outline-text-3" id="text-orgf7e6fc5">
 <p>
 astの時点でidentの中の、varと確定できるので。lexerの時点ではidentのまま。
 </p>
 </div>
 </div>
-<div id="outline-container-org784e970" class="outline-3">
-<h3 id="org784e970"><a href="#org784e970"><span class="done DONE">DONE</span> ctypeを追加する</a></h3>
-<div class="outline-text-3" id="text-org784e970">
+<div id="outline-container-org1b7ebf4" class="outline-3">
+<h3 id="org1b7ebf4"><a href="#org1b7ebf4"><span class="done DONE">DONE</span> ctypeを追加する</a></h3>
+<div class="outline-text-3" id="text-org1b7ebf4">
 <ul class="org-ul">
 <li>それぞれのASTにctypeを追加する
 <ul class="org-ul">
@@ -234,9 +234,9 @@ astの時点でidentの中の、varと確定できるので。lexerの時点で�
 </ul>
 </div>
 </div>
-<div id="outline-container-org8e06b8b" class="outline-3">
-<h3 id="org8e06b8b"><a href="#org8e06b8b"><span class="done DONE">DONE</span> ast読み込みの時点で変数を確定する</a></h3>
-<div class="outline-text-3" id="text-org8e06b8b">
+<div id="outline-container-orga879e1a" class="outline-3">
+<h3 id="orga879e1a"><a href="#orga879e1a"><span class="done DONE">DONE</span> ast読み込みの時点で変数を確定する</a></h3>
+<div class="outline-text-3" id="text-orga879e1a">
 <p>
 今は変数の確認をasmでやっていて確定するが、それをparserでやる。うーん、変数の確認をするにはobjectを持ってくる必要があるが、面倒だな。
 </p>
@@ -258,9 +258,9 @@ monkeyではevaluatorでやってる。インタプリタではそうするの�
 </div>
 </div>
 </div>
-<div id="outline-container-org1f215e5" class="outline-2">
-<h2 id="org1f215e5"><a href="#org1f215e5">Backlinks</a></h2>
-<div class="outline-text-2" id="text-org1f215e5">
+<div id="outline-container-orgc772a81" class="outline-2">
+<h2 id="orgc772a81"><a href="#orgc772a81">Backlinks</a></h2>
+<div class="outline-text-2" id="text-orgc772a81">
 <ul class="org-ul">
 <li><a href="./20231014T191829--kdoc-47-『低レイヤを知りたい人のためのcコンパイラ作成入門』__book.html">KDOC 47: 『低レイヤを知りたい人のためのCコンパイラ作成入門』</a></li>
 <li><a href="./20261018T141334--kdoc-714-『go言語でつくるインタプリタ』__book.html">KDOC 714: 『Go言語でつくるインタプリタ』</a></li>
