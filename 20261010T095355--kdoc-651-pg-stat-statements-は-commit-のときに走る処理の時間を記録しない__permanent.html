@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-15 火 00:38 -->
+<!-- 2026-12-15 火 00:55 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KDOC 651: pg_stat_statements は COMMIT のときに走る処理の時間を記録しない</title>
@@ -22,9 +22,9 @@
 </div>
 <div id="content" class="content">
 <h1 class="title">KDOC 651: pg_stat_statements は COMMIT のときに走る処理の時間を記録しない</h1>
-<div id="outline-container-org4eb05f1" class="outline-2">
-<h2 id="org4eb05f1"><a href="#org4eb05f1">この文書のステータス</a></h2>
-<div class="outline-text-2" id="text-org4eb05f1">
+<div id="outline-container-org855f2cb" class="outline-2">
+<h2 id="org855f2cb"><a href="#org855f2cb">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org855f2cb">
 <ul class="org-ul">
 <li>作成
 <ul class="org-ul">
@@ -37,9 +37,9 @@
 </ul>
 </div>
 </div>
-<div id="outline-container-orga4fd098" class="outline-2">
-<h2 id="orga4fd098"><a href="#orga4fd098">概要</a></h2>
-<div class="outline-text-2" id="text-orga4fd098">
+<div id="outline-container-orga7d1e62" class="outline-2">
+<h2 id="orga7d1e62"><a href="#orga7d1e62">概要</a></h2>
+<div class="outline-text-2" id="text-orga7d1e62">
 <p>
 Aurora PostgreSQL の Performance Insights で、COMMIT が DB load(AAS)の多くを占めていたのに、Avg latency は 0 ms だった。実行するクエリ的にも、高頻度の明示的なトランザクション内での書き込みで時間がかかっているように見えた。
 </p>
@@ -53,7 +53,7 @@ COMMIT をわざと遅くして確かめる。遅延制約トリガーは COMMIT
 </p>
 
 <div class="org-src-container">
-<label class="org-src-name"><span class="listing-number">Listing 1: </span>共通の準備: テーブルと、1秒かかるトリガー関数</label><pre class="src src-sql" id="org6ed7a09"><code>CREATE EXTENSION pg_stat_statements;
+<label class="org-src-name"><span class="listing-number">Listing 1: </span>共通の準備: テーブルと、1秒かかるトリガー関数</label><pre class="src src-sql" id="orgffc5e53"><code>CREATE EXTENSION pg_stat_statements;
 CREATE TABLE t (id int);
 
 -- COMMIT のときに1秒かかる処理を作る
@@ -67,7 +67,7 @@ END $$;
 </div>
 
 <div class="org-src-container">
-<label class="org-src-name"><span class="listing-number">Listing 2: </span>共通の計測: COMMIT をはさんだ時間と、pg_stat_statements の記録</label><pre class="src src-sql" id="org1ae7592"><code>SELECT pg_stat_statements_reset() IS NOT NULL AS reset;
+<label class="org-src-name"><span class="listing-number">Listing 2: </span>共通の計測: COMMIT をはさんだ時間と、pg_stat_statements の記録</label><pre class="src src-sql" id="orgef75761"><code>SELECT pg_stat_statements_reset() IS NOT NULL AS reset;
 
 BEGIN;
 INSERT INTO t VALUES (1);
@@ -225,9 +225,9 @@ FOR EACH ROW EXECUTE FUNCTION slow_at_commit();
 </p>
 </div>
 </div>
-<div id="outline-container-orgda9ba17" class="outline-2">
-<h2 id="orgda9ba17"><a href="#orgda9ba17">関連</a></h2>
-<div class="outline-text-2" id="text-orgda9ba17">
+<div id="outline-container-orgc4d2f00" class="outline-2">
+<h2 id="orgc4d2f00"><a href="#orgc4d2f00">関連</a></h2>
+<div class="outline-text-2" id="text-orgc4d2f00">
 <p>
 抽象。
 </p>
@@ -247,9 +247,9 @@ FOR EACH ROW EXECUTE FUNCTION slow_at_commit();
 </ul>
 </div>
 </div>
-<div id="outline-container-orgab92145" class="outline-2">
-<h2 id="orgab92145"><a href="#orgab92145">Backlinks</a></h2>
-<div class="outline-text-2" id="text-orgab92145">
+<div id="outline-container-orgfad453a" class="outline-2">
+<h2 id="orgfad453a"><a href="#orgfad453a">Backlinks</a></h2>
+<div class="outline-text-2" id="text-orgfad453a">
 <ul class="org-ul">
 <li><a href="./20261010T095759--kdoc-652-明示的なトランザクションの小さいinsertは時間の大半がcommitに数えられる__permanent.html">KDOC 652: 明示的なトランザクションの小さいINSERTは時間の大半がCOMMITに数えられる</a></li>
 </ul>

@@ -5,15 +5,15 @@
 <link href="https://kijimad.github.io/roam"/>
 <link href="https://kijimad.github.io/roam/atom.xml" rel="self"/>
 <id>https://kijimad.github.io/roam/atom.xml</id>
-<updated>2026-12-15T00:38:21+09:00</updated>
+<updated>2026-12-15T00:55:36+09:00</updated>
 <entry>
-  <title>KDOC 730: 日本写真美術館を観察する</title>
+  <title>KDOC 733: Performance Insights が500バイトしか表示できてなかった</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-orgc2a1546" class="outline-2">
- <h2 id="orgc2a1546"> <a href="#orgc2a1546">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-orgc2a1546">
+ <div id="outline-container-org7d20ad2" class="outline-2">
+ <h2 id="org7d20ad2"> <a href="#org7d20ad2">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org7d20ad2">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
 </ul></li>
@@ -22,17 +22,17 @@
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org1418a3a" class="outline-2">
- <h2 id="org1418a3a"> <a href="#org1418a3a">概要</a></h2>
- <div class="outline-text-2" id="text-org1418a3a">
+ <div id="outline-container-org6104c75" class="outline-2">
+ <h2 id="org6104c75"> <a href="#org6104c75">概要</a></h2>
+ <div class="outline-text-2" id="text-org6104c75">
  <p>
-なし。
+パラメータグループではデフォルト通り4KB になっているが、表示されてなかった。500バイトは AWS マネジメントコンソールの画面上の制限のようである。
 </p>
 </div>
 </div>
- <div id="outline-container-org78545f1" class="outline-2">
- <h2 id="org78545f1"> <a href="#org78545f1">関連</a></h2>
- <div class="outline-text-2" id="text-org78545f1">
+ <div id="outline-container-org9e9f87c" class="outline-2">
+ <h2 id="org9e9f87c"> <a href="#org9e9f87c">関連</a></h2>
+ <div class="outline-text-2" id="text-org9e9f87c">
  <p>
 抽象。
 </p>
@@ -45,25 +45,313 @@
  <ul class="org-ul"> <li>なし</li>
 </ul></div>
 </div>
- <div id="outline-container-orgd150246" class="outline-2">
- <h2 id="orgd150246"> <a href="#orgd150246">Backlinks</a></h2>
- <div class="outline-text-2" id="text-orgd150246">
+</div>]]></content>
+  <link href="https://kijimad.github.io/roam/20261201T222439--kdoc-733-performance-insights-が500バイトしか表示できてなかった__draft_permanent.html"/>
+  <id>https://kijimad.github.io/roam/20261201T222439--kdoc-733-performance-insights-が500バイトしか表示できてなかった__draft_permanent.html</id>
+  <updated>2026-12-15T00:55:00+09:00</updated>
+</entry>
+<entry>
+  <title>KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める</title>
+  <author><name>kijimaD</name></author>
+  <content type="html"><![CDATA[<div id="content" class="content">
+
+ <div id="outline-container-org18cdba2" class="outline-2">
+ <h2 id="org18cdba2"> <a href="#org18cdba2">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org18cdba2">
+ <ul class="org-ul"> <li>作成
+ <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-01 貴島</li>
+</ul></li>
+ <li>レビュー
+ <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-01 貴島</li>
+</ul></li>
+</ul></div>
+</div>
+ <div id="outline-container-org76e8abd" class="outline-2">
+ <h2 id="org76e8abd"> <a href="#org76e8abd">概要</a></h2>
+ <div class="outline-text-2" id="text-org76e8abd">
+ <p>
+Emacs に負の前置引数という概念がある。たとえば  <code>C-- C-f</code> と打つと、  <code>C-f</code> を反転させて1文字前へ戻る。
+</p>
+
+ <p>
+これがどういう仕組みなのか気になった。すべてのコマンドに逆向きの動きが定義されているとは思えない。
+</p>
+</div>
+</div>
+ <div id="outline-container-org276b790" class="outline-2">
+ <h2 id="org276b790"> <a href="#org276b790"> <code>C--</code> はシンボルの  <code>-</code> を渡す</a></h2>
+ <div class="outline-text-2" id="text-org276b790">
+ <p>
+ <code>C-- C-f</code> で何が起きているかを順に見ていく。
+</p>
+
+ <p>
+ <code>C--</code> には、  <code>M--</code> と同じ  <code>negative-argument</code> が割り当てられている。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-emacs-lisp"> <code>(list (key-binding (kbd &quot;C--&quot;)) (key-binding (kbd &quot;M--&quot;)))
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-nil"> <code>(negative-argument negative-argument)
+</code></pre>
+</div>
+
+ <p>
+Emacs Lisp マニュアルによると、  <code>M--</code> が渡すのはシンボル  <code>-</code> で、数値として読むと -1 になる。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-shell"> <code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
+info -f &quot;$etc/../../../info/elisp.info.gz&quot; -n 'Prefix Command Arguments' -o - | sed -n '30,33p'
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-nil"> <code>• The symbol ‘-’.  This indicates that ‘M--’ or ‘C-u -’ was typed,
+  without following digits.  The equivalent numeric value is −1, but
+  some commands make a distinction between the integer −1 and the
+  symbol ‘-’.
+</code></pre>
+</div>
+</div>
+</div>
+ <div id="outline-container-orgd73ec3f" class="outline-2">
+ <h2 id="orgd73ec3f"> <a href="#orgd73ec3f">受け取り方はinteractiveの指定で決まる</a></h2>
+ <div class="outline-text-2" id="text-orgd73ec3f">
+ <p>
+前置引数をどの形で受け取るかは、コマンドごとに  <code>interactive</code> のフォーマットで決まる。指定には1文字のコードを書く。  <code>p</code> と書くと前置引数を数値に直して受け取る。  <code>-</code> は -1 になる。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-shell"> <code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
+info -f &quot;$etc/../../../info/elisp.info.gz&quot; -n 'Interactive Codes' -o - | sed -n '172,174p'
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-nil"> <code>‘p’
+     The numeric prefix argument.  (Note that this ‘p’ is lower case.)
+     No I/O.
+</code></pre>
+</div>
+</div>
+</div>
+ <div id="outline-container-orgdacd7f3" class="outline-2">
+ <h2 id="orgdacd7f3"> <a href="#orgdacd7f3">forward-charは-1を足して戻る</a></h2>
+ <div class="outline-text-2" id="text-orgdacd7f3">
+ <p>
+ <code>C-f</code> に割り当てられている  <code>forward-char</code> の指定を見る。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-emacs-lisp"> <code>(interactive-form 'forward-char)
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-nil"> <code>(interactive &quot;^p&quot;)
+</code></pre>
+</div>
+
+ <p>
+ <code>p</code> を使っている <sup> <a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>。そのため  <code>C--</code> のあとに  <code>C-f</code> を押すと、  <code>forward-char</code> は -1 を受け取る。
+</p>
+
+ <p>
+ <code>forward-char</code> は受け取った n をそのまま  <code>move_point</code> に渡し、第2引数には前向きを表す 1 を渡す。
+</p>
+
+ <div class="org-src-container">
+ <label class="org-src-name"> <span class="listing-number">Listing 1: </span>Emacs 31.1 の src/cmds.c の forward-char</label> <pre class="src src-git-permalink"> <code>https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L78-L81
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-c"> <code>  (Lisp_Object n)
+{
+  return move_point (n, 1);
+}
+</code></pre>
+</div>
+
+ <p>
+ <code>move_point</code> は第2引数が前向きなら、今の位置に n をそのまま足す。-1 を足すので1文字前へ戻る。
+</p>
+
+ <div class="org-src-container">
+ <label class="org-src-name"> <span class="listing-number">Listing 2: </span>Emacs 31.1 の src/cmds.c の move_point (n, forward)</label> <pre class="src src-git-permalink"> <code>https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L52
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-c"> <code>new_point = PT + (forward ? XFIXNUM (n) : - XFIXNUM (n));
+</code></pre>
+</div>
+</div>
+</div>
+ <div id="outline-container-orgc0df690" class="outline-2">
+ <h2 id="orgc0df690"> <a href="#orgc0df690">逆向きにできるのは一部のコマンドだけ</a></h2>
+ <div class="outline-text-2" id="text-orgc0df690">
+ <p>
+以上で見たように、  <code>forward-char</code> は引数を位置にそのまま足すので、逆の操作を定義せずに逆向きを表現できる。引数をこのように計算に使うコマンドなら、同じように逆向きを表現できるだろう。しかし、そういう種類の操作は限られているように見える。
+</p>
+
+ <p>
+Emacs マニュアルには、負の引数で逆向きに動くのは、引数を繰り返し回数として読む一部のコマンドだけだと書かれている。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-shell"> <code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
+info -f &quot;$etc/../../../info/emacs.info.gz&quot; -n 'Arguments' -o - | sed -n '8,13p'
+</code></pre>
+</div>
+
+ <div class="org-src-container">
+ <pre class="src src-nil"> <code>“numeric argument” (also called a “prefix argument”).  Some commands
+interpret the argument as a repetition count.  For example, giving ‘C-f’
+an argument of ten causes it to move point forward by ten characters
+instead of one.  With these commands, no argument is equivalent to an
+argument of one, and negative arguments cause them to move or act in the
+opposite direction.
+</code></pre>
+</div>
+</div>
+</div>
+ <div id="outline-container-org90d34f8" class="outline-2">
+ <h2 id="org90d34f8"> <a href="#org90d34f8">関連</a></h2>
+ <div class="outline-text-2" id="text-org90d34f8">
+ <p>
+抽象。
+</p>
+
+ <ul class="org-ul"> <li>引数の符号を足し算にそのまま流すと、逆の操作を別に書かなくて済む</li>
+</ul> <p>
+関連。
+</p>
+
+ <ul class="org-ul"> <li>前提:  <a href="20261018T122448--kdoc-703-emacs-lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める__permanent.html#ID-20261018T122448">KDOC 703: Emacs Lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める</a>。  <code>&quot;p&quot;</code> で前置引数が数値になるのは、この  <code>interactive</code> の仕組みによる</li>
+</ul></div>
+</div>
+ <div id="footnotes">
+ <h2 class="footnotes">Footnotes: </h2>
+ <div id="text-footnotes">
+
+ <div class="footdef"> <sup> <a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"> <p class="footpara">
+ <code>&quot;^p&quot;</code> の  <code>^</code> は別の機能のための印で、Shift を押しながら  <code>C-f</code> を打つと範囲選択できるようにしている。
+</p></div></div>
+
+
+</div>
+</div></div>]]></content>
+  <link href="https://kijimad.github.io/roam/20261201T222256--kdoc-732-emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める__permanent.html"/>
+  <id>https://kijimad.github.io/roam/20261201T222256--kdoc-732-emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める__permanent.html</id>
+  <updated>2026-12-15T00:55:00+09:00</updated>
+</entry>
+<entry>
+  <title>KDOC 731: スターシステムの可能性を垣間見る</title>
+  <author><name>kijimaD</name></author>
+  <content type="html"><![CDATA[<div id="content" class="content">
+
+ <div id="outline-container-org18ff9ed" class="outline-2">
+ <h2 id="org18ff9ed"> <a href="#org18ff9ed">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org18ff9ed">
+ <ul class="org-ul"> <li>作成
+ <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
+</ul></li>
+</ul> <ul class="org-ul"> <li>レビュー
+ <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
+</ul></li>
+</ul></div>
+</div>
+ <div id="outline-container-org15bfce5" class="outline-2">
+ <h2 id="org15bfce5"> <a href="#org15bfce5">概要</a></h2>
+ <div class="outline-text-2" id="text-org15bfce5">
+ <p>
+なし。
+</p>
+</div>
+</div>
+ <div id="outline-container-orgc296505" class="outline-2">
+ <h2 id="orgc296505"> <a href="#orgc296505">関連</a></h2>
+ <div class="outline-text-2" id="text-orgc296505">
+ <p>
+抽象。
+</p>
+
+ <ul class="org-ul"> <li>なし</li>
+</ul> <p>
+関連。
+</p>
+
+ <ul class="org-ul"> <li>なし</li>
+</ul></div>
+</div>
+</div>]]></content>
+  <link href="https://kijimad.github.io/roam/20261123T011446--kdoc-731-スターシステムの可能性を垣間見る__draft_essay.html"/>
+  <id>https://kijimad.github.io/roam/20261123T011446--kdoc-731-スターシステムの可能性を垣間見る__draft_essay.html</id>
+  <updated>2026-12-15T00:55:00+09:00</updated>
+</entry>
+<entry>
+  <title>KDOC 730: 日本写真美術館を観察する</title>
+  <author><name>kijimaD</name></author>
+  <content type="html"><![CDATA[<div id="content" class="content">
+
+ <div id="outline-container-org4e3c581" class="outline-2">
+ <h2 id="org4e3c581"> <a href="#org4e3c581">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org4e3c581">
+ <ul class="org-ul"> <li>作成
+ <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
+</ul></li>
+</ul> <ul class="org-ul"> <li>レビュー
+ <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
+</ul></li>
+</ul></div>
+</div>
+ <div id="outline-container-org23f4f86" class="outline-2">
+ <h2 id="org23f4f86"> <a href="#org23f4f86">概要</a></h2>
+ <div class="outline-text-2" id="text-org23f4f86">
+ <p>
+なし。
+</p>
+</div>
+</div>
+ <div id="outline-container-org6e2bfad" class="outline-2">
+ <h2 id="org6e2bfad"> <a href="#org6e2bfad">関連</a></h2>
+ <div class="outline-text-2" id="text-org6e2bfad">
+ <p>
+抽象。
+</p>
+
+ <ul class="org-ul"> <li>なし</li>
+</ul> <p>
+関連。
+</p>
+
+ <ul class="org-ul"> <li>なし</li>
+</ul></div>
+</div>
+ <div id="outline-container-org6d3861f" class="outline-2">
+ <h2 id="org6d3861f"> <a href="#org6d3861f">Backlinks</a></h2>
+ <div class="outline-text-2" id="text-org6d3861f">
  <ul class="org-ul"> <li> <a href="./20240908T180537--kdoc-238-他人の博物館を観察して参考にする__project.html">KDOC 238: 他人の博物館を観察して参考にする</a></li>
 </ul></div>
 </div>
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261123T011318--kdoc-730-日本写真美術館を観察する__draft_essay.html"/>
   <id>https://kijimad.github.io/roam/20261123T011318--kdoc-730-日本写真美術館を観察する__draft_essay.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 729: YEBISU BREWERY TOKYO を観察する</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org1d1cf93" class="outline-2">
- <h2 id="org1d1cf93"> <a href="#org1d1cf93">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org1d1cf93">
+ <div id="outline-container-org665a1f3" class="outline-2">
+ <h2 id="org665a1f3"> <a href="#org665a1f3">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org665a1f3">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
 </ul></li>
@@ -72,17 +360,17 @@
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org0cfbb83" class="outline-2">
- <h2 id="org0cfbb83"> <a href="#org0cfbb83">概要</a></h2>
- <div class="outline-text-2" id="text-org0cfbb83">
+ <div id="outline-container-orga078506" class="outline-2">
+ <h2 id="orga078506"> <a href="#orga078506">概要</a></h2>
+ <div class="outline-text-2" id="text-orga078506">
  <p>
 なし。
 </p>
 </div>
 </div>
- <div id="outline-container-org33effdc" class="outline-2">
- <h2 id="org33effdc"> <a href="#org33effdc">関連</a></h2>
- <div class="outline-text-2" id="text-org33effdc">
+ <div id="outline-container-org094d715" class="outline-2">
+ <h2 id="org094d715"> <a href="#org094d715">関連</a></h2>
+ <div class="outline-text-2" id="text-org094d715">
  <p>
 抽象。
 </p>
@@ -95,25 +383,25 @@
  <ul class="org-ul"> <li>なし</li>
 </ul></div>
 </div>
- <div id="outline-container-org93dcb7b" class="outline-2">
- <h2 id="org93dcb7b"> <a href="#org93dcb7b">Backlinks</a></h2>
- <div class="outline-text-2" id="text-org93dcb7b">
+ <div id="outline-container-org24727ea" class="outline-2">
+ <h2 id="org24727ea"> <a href="#org24727ea">Backlinks</a></h2>
+ <div class="outline-text-2" id="text-org24727ea">
  <ul class="org-ul"> <li> <a href="./20240908T180537--kdoc-238-他人の博物館を観察して参考にする__project.html">KDOC 238: 他人の博物館を観察して参考にする</a></li>
 </ul></div>
 </div>
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261123T011248--kdoc-729-yebisu-brewery-tokyo-を観察する__draft_essay.html"/>
   <id>https://kijimad.github.io/roam/20261123T011248--kdoc-729-yebisu-brewery-tokyo-を観察する__draft_essay.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
-  <title>KDOC 727: time と /usr/bin/time は異なる</title>
+  <title>KDOC 728: Zanzibar を認可のリファレンスにする</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-orgeb8159c" class="outline-2">
- <h2 id="orgeb8159c"> <a href="#orgeb8159c">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-orgeb8159c">
+ <div id="outline-container-org28e30a1" class="outline-2">
+ <h2 id="org28e30a1"> <a href="#org28e30a1">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org28e30a1">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
 </ul></li>
@@ -122,17 +410,61 @@
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-orgbb6bb08" class="outline-2">
- <h2 id="orgbb6bb08"> <a href="#orgbb6bb08">概要</a></h2>
- <div class="outline-text-2" id="text-orgbb6bb08">
+ <div id="outline-container-org6ba0989" class="outline-2">
+ <h2 id="org6ba0989"> <a href="#org6ba0989">概要</a></h2>
+ <div class="outline-text-2" id="text-org6ba0989">
  <p>
 なし。
 </p>
 </div>
 </div>
- <div id="outline-container-org9df0b0c" class="outline-2">
- <h2 id="org9df0b0c"> <a href="#org9df0b0c">関連</a></h2>
- <div class="outline-text-2" id="text-org9df0b0c">
+ <div id="outline-container-orga45efcb" class="outline-2">
+ <h2 id="orga45efcb"> <a href="#orga45efcb">関連</a></h2>
+ <div class="outline-text-2" id="text-orga45efcb">
+ <p>
+抽象。
+</p>
+
+ <ul class="org-ul"> <li>なし</li>
+</ul> <p>
+関連。
+</p>
+
+ <ul class="org-ul"> <li>なし</li>
+</ul></div>
+</div>
+</div>]]></content>
+  <link href="https://kijimad.github.io/roam/20261109T210343--kdoc-728-zanzibar-を認可のリファレンスにする__draft_permanent.html"/>
+  <id>https://kijimad.github.io/roam/20261109T210343--kdoc-728-zanzibar-を認可のリファレンスにする__draft_permanent.html</id>
+  <updated>2026-12-15T00:55:00+09:00</updated>
+</entry>
+<entry>
+  <title>KDOC 727: time と /usr/bin/time は異なる</title>
+  <author><name>kijimaD</name></author>
+  <content type="html"><![CDATA[<div id="content" class="content">
+
+ <div id="outline-container-org3e4dca3" class="outline-2">
+ <h2 id="org3e4dca3"> <a href="#org3e4dca3">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org3e4dca3">
+ <ul class="org-ul"> <li>作成
+ <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
+</ul></li>
+</ul> <ul class="org-ul"> <li>レビュー
+ <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
+</ul></li>
+</ul></div>
+</div>
+ <div id="outline-container-orgc41f1c2" class="outline-2">
+ <h2 id="orgc41f1c2"> <a href="#orgc41f1c2">概要</a></h2>
+ <div class="outline-text-2" id="text-orgc41f1c2">
+ <p>
+なし。
+</p>
+</div>
+</div>
+ <div id="outline-container-org8f9e748" class="outline-2">
+ <h2 id="org8f9e748"> <a href="#org8f9e748">関連</a></h2>
+ <div class="outline-text-2" id="text-org8f9e748">
  <p>
 抽象。
 </p>
@@ -148,16 +480,16 @@
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261108T231615--kdoc-727-time-と-usrbintime-は異なる__draft_permanent.html"/>
   <id>https://kijimad.github.io/roam/20261108T231615--kdoc-727-time-と-usrbintime-は異なる__draft_permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 726: time コマンドで使用メモリの最大値を測る</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org0670d2f" class="outline-2">
- <h2 id="org0670d2f"> <a href="#org0670d2f">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org0670d2f">
+ <div id="outline-container-orgf2c31ca" class="outline-2">
+ <h2 id="orgf2c31ca"> <a href="#orgf2c31ca">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-orgf2c31ca">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
 </ul></li>
@@ -166,9 +498,9 @@
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org623d30d" class="outline-2">
- <h2 id="org623d30d"> <a href="#org623d30d">概要</a></h2>
- <div class="outline-text-2" id="text-org623d30d">
+ <div id="outline-container-org53e1e22" class="outline-2">
+ <h2 id="org53e1e22"> <a href="#org53e1e22">概要</a></h2>
+ <div class="outline-text-2" id="text-org53e1e22">
  <div class="org-src-container">
  <pre class="src src-shell"> <code>/usr/bin/time -f 'maxRSS=%MKB' sleep 1
 </code></pre>
@@ -190,9 +522,9 @@
 </div>
 </div>
 </div>
- <div id="outline-container-org1082c0f" class="outline-2">
- <h2 id="org1082c0f"> <a href="#org1082c0f">関連</a></h2>
- <div class="outline-text-2" id="text-org1082c0f">
+ <div id="outline-container-org45fcea6" class="outline-2">
+ <h2 id="org45fcea6"> <a href="#org45fcea6">関連</a></h2>
+ <div class="outline-text-2" id="text-org45fcea6">
  <p>
 抽象。
 </p>
@@ -208,16 +540,79 @@
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261108T231023--kdoc-726-time-コマンドで使用メモリの最大値を測る__draft_permanent.html"/>
   <id>https://kijimad.github.io/roam/20261108T231023--kdoc-726-time-コマンドで使用メモリの最大値を測る__draft_permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
+</entry>
+<entry>
+  <title>KDOC 725: したまちミュージアムを観察する</title>
+  <author><name>kijimaD</name></author>
+  <content type="html"><![CDATA[<div id="content" class="content">
+
+ <div id="outline-container-org800354e" class="outline-2">
+ <h2 id="org800354e"> <a href="#org800354e">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org800354e">
+ <ul class="org-ul"> <li>作成
+ <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-14 貴島</li>
+</ul></li>
+ <li>レビュー
+ <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-14 貴島</li>
+</ul></li>
+</ul></div>
+</div>
+ <div id="outline-container-org5e44fce" class="outline-2">
+ <h2 id="org5e44fce"> <a href="#org5e44fce">概要</a></h2>
+ <div class="outline-text-2" id="text-org5e44fce">
+ <p>
+したまちミュージアムは東京都台東区にある、下町の暮らしについての博物館である。
+</p>
+
+ <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d8407.059359683748!2d139.7727531!3d35.7102379!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188d00499a58bd%3A0xd389e19d949ab122!2sShitamachi%20Museum!5e1!3m2!1sen!2sjp!4v1794226340175!5m2!1sen!2sjp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+</div>
+ <div id="outline-container-org1242e3f" class="outline-2">
+ <h2 id="org1242e3f"> <a href="#org1242e3f">メモ</a></h2>
+ <div class="outline-text-2" id="text-org1242e3f">
+ <ul class="org-ul"> <li>上野公園の中にある。3階は不忍池が見渡せる</li>
+ <li>時間ごとに催しがある。紙芝居をやっていた。</li>
+ <li>建物内に、昭和30年代をモデルにした家屋と庭があり、ノスタルジックな気持ちにさせる。家屋には靴を脱いで入れて、タイムスリップしたように家具や物品を楽しめる。ちゃぶ台の前に置いてある座布団に座ると、時計の針の音だけが聞こえて、心が落ち着いた</li>
+ <li>明示〜昭和時代の文物が展示されている</li>
+</ul></div>
+</div>
+ <div id="outline-container-org934970b" class="outline-2">
+ <h2 id="org934970b"> <a href="#org934970b">関連</a></h2>
+ <div class="outline-text-2" id="text-org934970b">
+ <p>
+抽象。
+</p>
+
+ <ul class="org-ul"> <li>昔の暮らしの空間に実際に入れると、その時代に戻ったような気持ちになる</li>
+</ul> <p>
+関連。
+</p>
+
+ <ul class="org-ul"> <li>類似:  <a href="20240908T194251--kdoc-240-漱石山房記念館を観察する__essay.html#ID-20240908T194251">KDOC 240: 漱石山房記念館を観察する</a>。博物館の建物の中に家をまるごと再現している点が共通する</li>
+ <li>類似:  <a href="20250126T184359--kdoc-330-新宿歴史博物館を観察する__essay.html#ID-20250126T184359">KDOC 330: 新宿歴史博物館を観察する</a>。再現された昔の住宅に実際に入って、当時の雰囲気を味わえる点が共通する</li>
+ <li>類似:  <a href="20261019T083732--kdoc-718-食とくらしの小さな博物館を観察する__essay.html#ID-20261019T083732">KDOC 718: 食とくらしの小さな博物館を観察する</a>。昭和の暮らしの物品が懐かしさを呼ぶ点が共通する</li>
+</ul></div>
+</div>
+ <div id="outline-container-org4a78cff" class="outline-2">
+ <h2 id="org4a78cff"> <a href="#org4a78cff">Backlinks</a></h2>
+ <div class="outline-text-2" id="text-org4a78cff">
+ <ul class="org-ul"> <li> <a href="./20240908T180537--kdoc-238-他人の博物館を観察して参考にする__project.html">KDOC 238: 他人の博物館を観察して参考にする</a></li>
+</ul></div>
+</div>
+</div>]]></content>
+  <link href="https://kijimad.github.io/roam/20261108T112751--kdoc-725-したまちミュージアムを観察する__essay.html"/>
+  <id>https://kijimad.github.io/roam/20261108T112751--kdoc-725-したまちミュージアムを観察する__essay.html</id>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 724: 擬似言語で翻訳漏れを見つける</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org4215ae2" class="outline-2">
- <h2 id="org4215ae2"> <a href="#org4215ae2">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org4215ae2">
+ <div id="outline-container-org30623b2" class="outline-2">
+ <h2 id="org30623b2"> <a href="#org30623b2">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org30623b2">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-13 貴島</li>
 </ul></li>
@@ -226,9 +621,9 @@
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-orga3c0535" class="outline-2">
- <h2 id="orga3c0535"> <a href="#orga3c0535">概要</a></h2>
- <div class="outline-text-2" id="text-orga3c0535">
+ <div id="outline-container-org0086a5b" class="outline-2">
+ <h2 id="org0086a5b"> <a href="#org0086a5b">概要</a></h2>
+ <div class="outline-text-2" id="text-org0086a5b">
  <p>
 開発しているゲームで国際化対応したのだが、翻訳漏れがいくつかあった。対策のために、擬似言語による検査を導入した。
 </p>
@@ -260,9 +655,9 @@
 </p>
 </div>
 </div>
- <div id="outline-container-orgd063bf3" class="outline-2">
- <h2 id="orgd063bf3"> <a href="#orgd063bf3">関連</a></h2>
- <div class="outline-text-2" id="text-orgd063bf3">
+ <div id="outline-container-org909ff6c" class="outline-2">
+ <h2 id="org909ff6c"> <a href="#org909ff6c">関連</a></h2>
+ <div class="outline-text-2" id="text-org909ff6c">
  <p>
 抽象。
 </p>
@@ -279,16 +674,16 @@
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261107T224730--kdoc-724-擬似言語で翻訳漏れを見つける__permanent.html"/>
   <id>https://kijimad.github.io/roam/20261107T224730--kdoc-724-擬似言語で翻訳漏れを見つける__permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 723: Postgres の単一引用符は文字列定数、二重引用符は識別子を囲む</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org1cdf59c" class="outline-2">
- <h2 id="org1cdf59c"> <a href="#org1cdf59c">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org1cdf59c">
+ <div id="outline-container-org8e4959b" class="outline-2">
+ <h2 id="org8e4959b"> <a href="#org8e4959b">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org8e4959b">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-11-02 貴島</li>
 </ul></li>
@@ -297,9 +692,9 @@
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org031c109" class="outline-2">
- <h2 id="org031c109"> <a href="#org031c109">概要</a></h2>
- <div class="outline-text-2" id="text-org031c109">
+ <div id="outline-container-org99b0c69" class="outline-2">
+ <h2 id="org99b0c69"> <a href="#org99b0c69">概要</a></h2>
+ <div class="outline-text-2" id="text-org99b0c69">
  <p>
 PostgreSQL では、単一引用符と二重引用符の使い分けがある。すぐ忘れるので、定義を見る。
 </p>
@@ -340,9 +735,9 @@ SQLにおける文字列定数は、単一引用符（’）で括られた任�
 </blockquote>
 </div>
 </div>
- <div id="outline-container-org658291f" class="outline-2">
- <h2 id="org658291f"> <a href="#org658291f">関連</a></h2>
- <div class="outline-text-2" id="text-org658291f">
+ <div id="outline-container-org81fc48e" class="outline-2">
+ <h2 id="org81fc48e"> <a href="#org81fc48e">関連</a></h2>
+ <div class="outline-text-2" id="text-org81fc48e">
  <p>
 抽象。
 </p>
@@ -358,16 +753,81 @@ SQLにおける文字列定数は、単一引用符（’）で括られた任�
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261101T230731--kdoc-723-postgres-の単一引用符は文字列定数、二重引用符は識別子を囲む__permanent.html"/>
   <id>https://kijimad.github.io/roam/20261101T230731--kdoc-723-postgres-の単一引用符は文字列定数、二重引用符は識別子を囲む__permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
+</entry>
+<entry>
+  <title>KDOC 722: 同じテーブルを条件違いで UNION ALL すると枝の数だけスキャンする</title>
+  <author><name>kijimaD</name></author>
+  <content type="html"><![CDATA[<div id="content" class="content">
+
+ <div id="outline-container-orgca94bfc" class="outline-2">
+ <h2 id="orgca94bfc"> <a href="#orgca94bfc">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-orgca94bfc">
+ <ul class="org-ul"> <li>作成
+ <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-11-02 貴島</li>
+</ul></li>
+ <li>レビュー
+ <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-11-02 貴島</li>
+</ul></li>
+</ul></div>
+</div>
+ <div id="outline-container-org0ea167f" class="outline-2">
+ <h2 id="org0ea167f"> <a href="#org0ea167f">概要</a></h2>
+ <div class="outline-text-2" id="text-org0ea167f">
+ <p>
+AWS Athena のクエリで、同じテーブルから一部のパラメータだけが異なる SELECT を UNION ALL で結合していた。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-sql"> <code>SELECT ... WHERE user.id = 'A'
+  UNION ALL SELECT ... WHERE user.id = 'B'
+  UNION ALL SELECT ... WHERE user.id = 'C'
+</code></pre>
+</div>
+
+ <p>
+これは問題なく動いていたが、ある日クエリ実行がタイムアウトした。UNION ALL の SELECT はそれぞれ別に実行されるので、同じテーブルを SELECT ごとに読み直していた。3つの SELECT なら3回スキャンすることになる。効率がよくない。
+</p>
+
+ <p>
+条件を IN にまとめると、テーブルを1回読むだけで済む。
+</p>
+
+ <div class="org-src-container">
+ <pre class="src src-sql"> <code>SELECT ... WHERE user.id IN ('A', 'B', 'C')
+</code></pre>
+</div>
+</div>
+</div>
+ <div id="outline-container-orgaef9211" class="outline-2">
+ <h2 id="orgaef9211"> <a href="#orgaef9211">関連</a></h2>
+ <div class="outline-text-2" id="text-orgaef9211">
+ <p>
+抽象。
+</p>
+
+ <ul class="org-ul"> <li>同じ意味でも書き方でスキャン量が変わる</li>
+</ul> <p>
+関連。
+</p>
+
+ <ul class="org-ul"> <li>対比:  <a href="20260320T222157--kdoc-557-unionはselectしたフィールドでないとorder-byできない__permanent.html#ID-20260320T222157">KDOC 557: UNIONはSELECTしたフィールドでないとORDER BYできない</a>。同じ UNION の話だが、あちらは書き方の制約、こちらは実行コスト</li>
+ <li>対比:  <a href="20261012T154743--kdoc-658-集計や並べ替えの後ろにある-limit-は読む行を減らさない__permanent.html#ID-20261012T154743">KDOC 658: 集計や並べ替えの後ろにある LIMIT は読む行を減らさない</a>。結果の形ではなく読む量でコストが決まる点で共通する。あちらは読む量の減らない書き方、こちらは減る書き換え</li>
+</ul></div>
+</div>
+</div>]]></content>
+  <link href="https://kijimad.github.io/roam/20261101T224106--kdoc-722-同じテーブルを条件違いで-union-all-すると枝の数だけスキャンする__permanent.html"/>
+  <id>https://kijimad.github.io/roam/20261101T224106--kdoc-722-同じテーブルを条件違いで-union-all-すると枝の数だけスキャンする__permanent.html</id>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 721: S3 の署名付きURLでタグがクエリパラメータで渡せることは明記されていない</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-orgffd86d0" class="outline-2">
- <h2 id="orgffd86d0"> <a href="#orgffd86d0">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-orgffd86d0">
+ <div id="outline-container-orga90a3d4" class="outline-2">
+ <h2 id="orga90a3d4"> <a href="#orga90a3d4">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-orga90a3d4">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-21 貴島</li>
 </ul></li>
@@ -376,14 +836,14 @@ SQLにおける文字列定数は、単一引用符（’）で括られた任�
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-orgff83e8a" class="outline-2">
- <h2 id="orgff83e8a"> <a href="#orgff83e8a">概要</a></h2>
- <div class="outline-text-2" id="text-orgff83e8a">
+ <div id="outline-container-org6c8a48c" class="outline-2">
+ <h2 id="org6c8a48c"> <a href="#org6c8a48c">概要</a></h2>
+ <div class="outline-text-2" id="text-org6c8a48c">
  <p>
 S3 のアップロード用に署名付きURLを AWS SDK for JavaScript v3 で生成する機会があった。オブジェクトにタグをつける必要があったので、  <code>getSignedUrl</code> に渡す  <code>PutObjectCommand</code> の  <code>Tagging</code> にタグを指定した。生成したURLのクエリパラメータにタグ( <code>x-amz-tagging</code>)が含まれていて、そのURLでアップロードするとタグが付与された状態でオブジェクトをアップロードできた。
 </p>
 
- <pre class="example" id="org3092f78">
+ <pre class="example" id="org5e43c94">
 https://example.s3.ap-northeast-1.amazonaws.com/file.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&amp;X-Amz-Credential={cred}%2F20260101%2Fap-northeast-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20260101T000000Z&amp;X-Amz-Expires=600&amp;X-Amz-Signature={sig}&amp;X-Amz-SignedHeaders=host&amp;x-amz-checksum-crc32=AAAAAA%3D%3D&amp;x-amz-sdk-checksum-algorithm=CRC32&amp;x-amz-tagging=key%3Dvalue&amp;x-id=PutObject
 </pre>
 
@@ -428,9 +888,9 @@ JavaScript の SDK は署名付きURLを作るとき、  <code>x-amz-</code> で
 </div>
 </div>
 </div>
- <div id="outline-container-org19290a3" class="outline-2">
- <h2 id="org19290a3"> <a href="#org19290a3">関連</a></h2>
- <div class="outline-text-2" id="text-org19290a3">
+ <div id="outline-container-orgacec6d5" class="outline-2">
+ <h2 id="orgacec6d5"> <a href="#orgacec6d5">関連</a></h2>
+ <div class="outline-text-2" id="text-orgacec6d5">
  <p>
 抽象。
 </p>
@@ -453,16 +913,16 @@ JavaScript の SDK は署名付きURLを作るとき、  <code>x-amz-</code> で
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261021T205155--kdoc-721-s3-の署名付きurlでタグがクエリパラメータで渡せることは明記されていない__permanent.html"/>
   <id>https://kijimad.github.io/roam/20261021T205155--kdoc-721-s3-の署名付きurlでタグがクエリパラメータで渡せることは明記されていない__permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 720: アロケーション回数はテストで検証しやすい</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org9c91f6d" class="outline-2">
- <h2 id="org9c91f6d"> <a href="#org9c91f6d">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org9c91f6d">
+ <div id="outline-container-org4f946fe" class="outline-2">
+ <h2 id="org4f946fe"> <a href="#org4f946fe">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org4f946fe">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-20 貴島</li>
 </ul></li>
@@ -471,9 +931,9 @@ JavaScript の SDK は署名付きURLを作るとき、  <code>x-amz-</code> で
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-orgd33fe4c" class="outline-2">
- <h2 id="orgd33fe4c"> <a href="#orgd33fe4c">概要</a></h2>
- <div class="outline-text-2" id="text-orgd33fe4c">
+ <div id="outline-container-org40cc882" class="outline-2">
+ <h2 id="org40cc882"> <a href="#org40cc882">概要</a></h2>
+ <div class="outline-text-2" id="text-org40cc882">
  <p>
 Go の標準ライブラリ testing には、アロケーション回数を計測する関数がある。たとえば opentelemetry-go のテストは、アロケーション回数が1回以下であることを確かめている。
 </p>
@@ -513,9 +973,9 @@ if allocs &gt; 1 {
 </div>
 </div>
 </div>
- <div id="outline-container-org63c1bdf" class="outline-2">
- <h2 id="org63c1bdf"> <a href="#org63c1bdf">関連</a></h2>
- <div class="outline-text-2" id="text-org63c1bdf">
+ <div id="outline-container-orgb7d2ed5" class="outline-2">
+ <h2 id="orgb7d2ed5"> <a href="#orgb7d2ed5">関連</a></h2>
+ <div class="outline-text-2" id="text-orgb7d2ed5">
  <p>
 抽象。
 </p>
@@ -533,16 +993,16 @@ if allocs &gt; 1 {
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261020T213720--kdoc-720-アロケーション回数はテストで検証しやすい__permanent.html"/>
   <id>https://kijimad.github.io/roam/20261020T213720--kdoc-720-アロケーション回数はテストで検証しやすい__permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 719: 翡翠原石館を観察する</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org6681ab5" class="outline-2">
- <h2 id="org6681ab5"> <a href="#org6681ab5">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org6681ab5">
+ <div id="outline-container-orgbff5992" class="outline-2">
+ <h2 id="orgbff5992"> <a href="#orgbff5992">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-orgbff5992">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-20 貴島</li>
 </ul></li>
@@ -551,9 +1011,9 @@ if allocs &gt; 1 {
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org6d6d2f4" class="outline-2">
- <h2 id="org6d6d2f4"> <a href="#org6d6d2f4">概要</a></h2>
- <div class="outline-text-2" id="text-org6d6d2f4">
+ <div id="outline-container-org8182a32" class="outline-2">
+ <h2 id="org8182a32"> <a href="#org8182a32">概要</a></h2>
+ <div class="outline-text-2" id="text-org8182a32">
  <p>
 翡翠原石館は東京都品川区にある、翡翠の原石を展示する博物館である。
 </p>
@@ -561,9 +1021,9 @@ if allocs &gt; 1 {
  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3910.5364605936707!2d139.73275027578504!3d35.62042887260703!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188a5e5a598dc5%3A0x367b55303d3594aa!2sJade%20Ore%20Museum!5e1!3m2!1sen!2sjp!4v1792495415551!5m2!1sen!2sjp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 </div>
- <div id="outline-container-org17189a0" class="outline-2">
- <h2 id="org17189a0"> <a href="#org17189a0">メモ</a></h2>
- <div class="outline-text-2" id="text-org17189a0">
+ <div id="outline-container-org2dcaaf8" class="outline-2">
+ <h2 id="org2dcaaf8"> <a href="#org2dcaaf8">メモ</a></h2>
+ <div class="outline-text-2" id="text-org2dcaaf8">
  <ul class="org-ul"> <li>何トンもあるだろう巨大な翡翠原石、1枚岩をくり抜いた風呂や巨大な飛び石を見るだけでなく、触れて体験できた。美しさより、圧倒的存在感に圧倒されていた感じがする</li>
  <li>博物館の建物に驚いた。高級住宅街のなかの住宅が博物館として使われていた。もともとモデルルームというのを後で知ったが、住宅としての魅力を強く感じた。中庭を望める巨大なガラス張りの壁面であったり、天井の明かり取りであったり、大胆な意匠が多くあった。2階では出されたお茶を飲みながら、原石やコレクションに囲まれながらゆっくりと本を読めた</li>
  <li>翡翠原石は産出が少なくなってきており、未加工の原石を目にできる場所が少なくなってきたため、原石を展示することにしたのだという</li>
@@ -571,9 +1031,9 @@ if allocs &gt; 1 {
  <li>翡翠原石館が特集されている本や翡翠に関する本が何冊か置いてあって、その場でゆっくり読むことができてより興味が深まった。テレビの取材なのか、伊集院光との2ショットの写真もあった</li>
 </ul></div>
 </div>
- <div id="outline-container-org0f9aa83" class="outline-2">
- <h2 id="org0f9aa83"> <a href="#org0f9aa83">関連</a></h2>
- <div class="outline-text-2" id="text-org0f9aa83">
+ <div id="outline-container-org759efe0" class="outline-2">
+ <h2 id="org759efe0"> <a href="#org759efe0">関連</a></h2>
+ <div class="outline-text-2" id="text-org759efe0">
  <p>
 抽象。
 </p>
@@ -590,25 +1050,25 @@ if allocs &gt; 1 {
  <li>共通:  <a href="20241104T172847--kdoc-273-自分で作るときの参考にするつもりで見ると発見がある__essay.html#ID-20241104T172847">KDOC 273: 自分で作るときの参考にするつもりで見ると発見がある</a>。既存の博物館を、自分で作るときの手本として見ている点が共通している</li>
 </ul></div>
 </div>
- <div id="outline-container-orgf890c5d" class="outline-2">
- <h2 id="orgf890c5d"> <a href="#orgf890c5d">Backlinks</a></h2>
- <div class="outline-text-2" id="text-orgf890c5d">
+ <div id="outline-container-orge676185" class="outline-2">
+ <h2 id="orge676185"> <a href="#orge676185">Backlinks</a></h2>
+ <div class="outline-text-2" id="text-orge676185">
  <ul class="org-ul"> <li> <a href="./20240908T180537--kdoc-238-他人の博物館を観察して参考にする__project.html">KDOC 238: 他人の博物館を観察して参考にする</a></li>
 </ul></div>
 </div>
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261019T083737--kdoc-719-翡翠原石館を観察する__essay.html"/>
   <id>https://kijimad.github.io/roam/20261019T083737--kdoc-719-翡翠原石館を観察する__essay.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 718: 食とくらしの小さな博物館を観察する</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-orge891047" class="outline-2">
- <h2 id="orge891047"> <a href="#orge891047">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-orge891047">
+ <div id="outline-container-orgd583a7e" class="outline-2">
+ <h2 id="orgd583a7e"> <a href="#orgd583a7e">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-orgd583a7e">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-20 貴島</li>
 </ul></li>
@@ -617,9 +1077,9 @@ if allocs &gt; 1 {
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org8e81788" class="outline-2">
- <h2 id="org8e81788"> <a href="#org8e81788">概要</a></h2>
- <div class="outline-text-2" id="text-org8e81788">
+ <div id="outline-container-orgbd8d6f9" class="outline-2">
+ <h2 id="orgbd8d6f9"> <a href="#orgbd8d6f9">概要</a></h2>
+ <div class="outline-text-2" id="text-orgbd8d6f9">
  <p>
 食とくらしの小さな博物館は、東京都港区にある食文化についての博物館である。
 </p>
@@ -627,18 +1087,18 @@ if allocs &gt; 1 {
  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3909.9241604135914!2d139.73002897642044!3d35.63294837260277!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188b0d001d3f5b%3A0xa127ae0150eb936!2sShokutokurashinochiisana%20Museum!5e1!3m2!1sen!2sjp!4v1792454308177!5m2!1sen!2sjp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 </div>
- <div id="outline-container-orgd08d334" class="outline-2">
- <h2 id="orgd08d334"> <a href="#orgd08d334">メモ</a></h2>
- <div class="outline-text-2" id="text-orgd08d334">
+ <div id="outline-container-org1a0a78e" class="outline-2">
+ <h2 id="org1a0a78e"> <a href="#org1a0a78e">メモ</a></h2>
+ <div class="outline-text-2" id="text-org1a0a78e">
  <ul class="org-ul"> <li>年代ごとの食卓が実物で展示してあって、違いをすぐ理解できる。昭和初期 → 戦後 → 現在の違いがすぐわかる。一番わかりやすいのは家電なのだが、ほかにも台所用品とか家具なども意匠が全く異なっているとわかった。物品1つ取ってみても、古いということをすぐ理解できるのを面白く感じた</li>
  <li>食卓だけでなく年代ごとの物品も展示してあって、ほかの年配の観覧客がしきりに懐かしがっていた</li>
  <li>注意書きに1945年以降の物品は写真撮影禁止、と書いてあって、何か深い理由がありそうに見えた</li>
  <li>博物館を運営している味の素の来歴のビデオがあった。うまみの博士と起業家が組むところはドラマチックな感じがした</li>
 </ul></div>
 </div>
- <div id="outline-container-orgeae34ad" class="outline-2">
- <h2 id="orgeae34ad"> <a href="#orgeae34ad">関連</a></h2>
- <div class="outline-text-2" id="text-orgeae34ad">
+ <div id="outline-container-orgf99ff51" class="outline-2">
+ <h2 id="orgf99ff51"> <a href="#orgf99ff51">関連</a></h2>
+ <div class="outline-text-2" id="text-orgf99ff51">
  <p>
 抽象。
 </p>
@@ -652,9 +1112,9 @@ if allocs &gt; 1 {
  <li>類似:  <a href="20260621T132705--kdoc-598-目黒寄生虫館を観察する__permanent.html#ID-20260621T132705">KDOC 598: 目黒寄生虫館を観察する</a>。解説の文字に頼らず、実物の見た目で伝わる展示である点が共通する</li>
 </ul></div>
 </div>
- <div id="outline-container-org4b01757" class="outline-2">
- <h2 id="org4b01757"> <a href="#org4b01757">Backlinks</a></h2>
- <div class="outline-text-2" id="text-org4b01757">
+ <div id="outline-container-org843f6e0" class="outline-2">
+ <h2 id="org843f6e0"> <a href="#org843f6e0">Backlinks</a></h2>
+ <div class="outline-text-2" id="text-org843f6e0">
  <ul class="org-ul"> <li> <a href="./20240908T180537--kdoc-238-他人の博物館を観察して参考にする__project.html">KDOC 238: 他人の博物館を観察して参考にする</a></li>
  <li> <a href="./20261108T112751--kdoc-725-したまちミュージアムを観察する__essay.html">KDOC 725: したまちミュージアムを観察する</a></li>
 </ul></div>
@@ -662,16 +1122,16 @@ if allocs &gt; 1 {
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261019T083732--kdoc-718-食とくらしの小さな博物館を観察する__essay.html"/>
   <id>https://kijimad.github.io/roam/20261019T083732--kdoc-718-食とくらしの小さな博物館を観察する__essay.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 717: Google のデザインドックのテンプレート</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org5f2ea98" class="outline-2">
- <h2 id="org5f2ea98"> <a href="#org5f2ea98">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org5f2ea98">
+ <div id="outline-container-org4f4bf5b" class="outline-2">
+ <h2 id="org4f4bf5b"> <a href="#org4f4bf5b">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org4f4bf5b">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-18 貴島</li>
 </ul></li>
@@ -680,9 +1140,9 @@ if allocs &gt; 1 {
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-orgfb68be0" class="outline-2">
- <h2 id="orgfb68be0"> <a href="#orgfb68be0">概要</a></h2>
- <div class="outline-text-2" id="text-orgfb68be0">
+ <div id="outline-container-orgcc35c2b" class="outline-2">
+ <h2 id="orgcc35c2b"> <a href="#orgcc35c2b">概要</a></h2>
+ <div class="outline-text-2" id="text-orgcc35c2b">
  <p>
 デザインドックは、プロジェクトを始める前に書く設計書である。これをもとに人や資源を集め、期間を決め、メンバーの理解をそろえる。
 </p>
@@ -743,9 +1203,9 @@ if allocs &gt; 1 {
 </div>
 </div>
 </div>
- <div id="outline-container-orgf08a0b8" class="outline-2">
- <h2 id="orgf08a0b8"> <a href="#orgf08a0b8">関連</a></h2>
- <div class="outline-text-2" id="text-orgf08a0b8">
+ <div id="outline-container-orgf080506" class="outline-2">
+ <h2 id="orgf080506"> <a href="#orgf080506">関連</a></h2>
+ <div class="outline-text-2" id="text-orgf080506">
  <p>
 抽象。
 </p>
@@ -762,16 +1222,16 @@ if allocs &gt; 1 {
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261018T165555--kdoc-717-google-のデザインドックのテンプレート__permanent.html"/>
   <id>https://kijimad.github.io/roam/20261018T165555--kdoc-717-google-のデザインドックのテンプレート__permanent.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 716: 『改訂2版 基礎からわかるGo言語』</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org27ed3c4" class="outline-2">
- <h2 id="org27ed3c4"> <a href="#org27ed3c4">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org27ed3c4">
+ <div id="outline-container-org568de89" class="outline-2">
+ <h2 id="org568de89"> <a href="#org568de89">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org568de89">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-18 貴島</li>
 </ul></li>
@@ -780,17 +1240,17 @@ if allocs &gt; 1 {
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org53dc85e" class="outline-2">
- <h2 id="org53dc85e"> <a href="#org53dc85e">概要</a></h2>
- <div class="outline-text-2" id="text-org53dc85e">
+ <div id="outline-container-orgece286b" class="outline-2">
+ <h2 id="orgece286b"> <a href="#orgece286b">概要</a></h2>
+ <div class="outline-text-2" id="text-orgece286b">
  <p>
  <a href="https://www.amazon.co.jp/dp/B06WP6S2QT">『改訂2版 基礎からわかるGo言語』</a>は、Goの文法を順に解説する入門書である。
 </p>
 </div>
 </div>
- <div id="outline-container-orgd2980ef" class="outline-2">
- <h2 id="orgd2980ef"> <a href="#orgd2980ef">メモ</a></h2>
- <div class="outline-text-2" id="text-orgd2980ef">
+ <div id="outline-container-org8f28829" class="outline-2">
+ <h2 id="org8f28829"> <a href="#org8f28829">メモ</a></h2>
+ <div class="outline-text-2" id="text-org8f28829">
  <ul class="org-ul"> <li>大文字で始まる名前は、外部のパッケージから参照できる(エクスポートされる)</li>
  <li>メソッドのレシーバには値とポインタがある。値レシーバはコピーを操作し、ポインタレシーバは元の変数を変更できる。1つの型で混ぜない</li>
  <li>ポインタレシーバを使う理由は、レシーバを変更するためと、呼び出しごとのコピーを避けるためである</li>
@@ -799,9 +1259,9 @@ if allocs &gt; 1 {
  <li>型switchは、値ではなく値の動的型で分岐する</li>
 </ul></div>
 </div>
- <div id="outline-container-org502b595" class="outline-2">
- <h2 id="org502b595"> <a href="#org502b595">関連</a></h2>
- <div class="outline-text-2" id="text-org502b595">
+ <div id="outline-container-org071b6dd" class="outline-2">
+ <h2 id="org071b6dd"> <a href="#org071b6dd">関連</a></h2>
+ <div class="outline-text-2" id="text-org071b6dd">
  <ul class="org-ul"> <li>類似:  <a href="20240427T120833--kdoc-141-cのポインタ操作はアセンブリでは値かアドレスかの違いしかない__permanent.html#ID-20240427T120833">KDOC 141: Cのポインタ操作はアセンブリでは値かアドレスかの違いしかない</a>。値を渡すかその置き場所を渡すかで、呼び出し先から元を変更できるかが決まる点で共通する</li>
  <li>類似:  <a href="20261018T141331--kdoc-711-goのインターフェース同士の比較は実行時にpanicすることがある__permanent.html#ID-20261018T141331">KDOC 711: Goのインターフェース同士の比較は実行時にpanicすることがある</a>。インターフェースに入った値の扱いが、外側の型でなく中の動的な型で決まる点で共通する</li>
 </ul></div>
@@ -809,16 +1269,16 @@ if allocs &gt; 1 {
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261018T141336--kdoc-716-『改訂2版-基礎からわかるgo言語』__book.html"/>
   <id>https://kijimad.github.io/roam/20261018T141336--kdoc-716-『改訂2版-基礎からわかるgo言語』__book.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 715: 『テスト駆動開発でGO言語を学びましょう』</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org283c853" class="outline-2">
- <h2 id="org283c853"> <a href="#org283c853">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org283c853">
+ <div id="outline-container-org6ab9f0c" class="outline-2">
+ <h2 id="org6ab9f0c"> <a href="#org6ab9f0c">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org6ab9f0c">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-18 貴島</li>
 </ul></li>
@@ -827,26 +1287,26 @@ if allocs &gt; 1 {
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-orge906b8b" class="outline-2">
- <h2 id="orge906b8b"> <a href="#orge906b8b">概要</a></h2>
- <div class="outline-text-2" id="text-orge906b8b">
+ <div id="outline-container-orga6056fb" class="outline-2">
+ <h2 id="orga6056fb"> <a href="#orga6056fb">概要</a></h2>
+ <div class="outline-text-2" id="text-orga6056fb">
  <p>
  <a href="https://andmorefine.gitbook.io/learn-go-with-tests/">『テスト駆動開発でGO言語を学びましょう』</a>は、 Learn Go with Testsの日本語訳で、テストを書きながらGoを学ぶ。
 </p>
 </div>
 </div>
- <div id="outline-container-org9d183d6" class="outline-2">
- <h2 id="org9d183d6"> <a href="#org9d183d6">メモ</a></h2>
- <div class="outline-text-2" id="text-org9d183d6">
+ <div id="outline-container-org2ef7740" class="outline-2">
+ <h2 id="org2ef7740"> <a href="#org2ef7740">メモ</a></h2>
+ <div class="outline-text-2" id="text-org2ef7740">
  <ul class="org-ul"> <li>標準ライブラリを試すときも、テストで動作を確かめると勉強になる。たとえば  <code>io.Writer</code> を受け取る関数は、テストで  <code>bytes.Buffer</code> を渡して出力を確かめられる</li>
  <li>テストは実装の詳細ではなく、振る舞いを検査する。リファクタリングで動作は変わらないので、リファクタリングのたびにテストを直しているなら実装の詳細をテストしている</li>
  <li>テストに3つ以上のモックが要るなら、設計を見直す合図である</li>
  <li>大きな問題は薄いスライスに分けて、動くものを小さなステップで育てる</li>
 </ul></div>
 </div>
- <div id="outline-container-org1cfefd8" class="outline-2">
- <h2 id="org1cfefd8"> <a href="#org1cfefd8">関連</a></h2>
- <div class="outline-text-2" id="text-org1cfefd8">
+ <div id="outline-container-orgd1484a7" class="outline-2">
+ <h2 id="orgd1484a7"> <a href="#orgd1484a7">関連</a></h2>
+ <div class="outline-text-2" id="text-orgd1484a7">
  <ul class="org-ul"> <li>応用: わかりやすいだけでなく、問題を細分化して解く方法を学べたとてもいい教材に見えた。ほかに活用できないか</li>
  <li>類似:  <a href="20231014T191829--kdoc-47-『低レイヤを知りたい人のためのcコンパイラ作成入門』__book.html#ID-20231014T191829">KDOC 47: 『低レイヤを知りたい人のためのCコンパイラ作成入門』</a>。動く最小限のものから小さなステップで育てていく進め方が共通している</li>
 </ul></div>
@@ -854,476 +1314,16 @@ if allocs &gt; 1 {
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261018T141335--kdoc-715-『テスト駆動開発でgo言語を学びましょう』__book.html"/>
   <id>https://kijimad.github.io/roam/20261018T141335--kdoc-715-『テスト駆動開発でgo言語を学びましょう』__book.html</id>
-  <updated>2026-12-15T00:38:00+09:00</updated>
-</entry>
-<entry>
-  <title>KDOC 733: Performance Insights が500バイトしか表示できてなかった</title>
-  <author><name>kijimaD</name></author>
-  <content type="html"><![CDATA[<div id="content" class="content">
-
- <div id="outline-container-org5fe0ac9" class="outline-2">
- <h2 id="org5fe0ac9"> <a href="#org5fe0ac9">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org5fe0ac9">
- <ul class="org-ul"> <li>作成
- <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
-</ul></li>
-</ul> <ul class="org-ul"> <li>レビュー
- <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
-</ul></li>
-</ul></div>
-</div>
- <div id="outline-container-orgb0b6946" class="outline-2">
- <h2 id="orgb0b6946"> <a href="#orgb0b6946">概要</a></h2>
- <div class="outline-text-2" id="text-orgb0b6946">
- <p>
-パラメータグループではデフォルト通り4KB になっているが、表示されてなかった。500バイトは AWS マネジメントコンソールの画面上の制限のようである。
-</p>
-</div>
-</div>
- <div id="outline-container-org3d07839" class="outline-2">
- <h2 id="org3d07839"> <a href="#org3d07839">関連</a></h2>
- <div class="outline-text-2" id="text-org3d07839">
- <p>
-抽象。
-</p>
-
- <ul class="org-ul"> <li>なし</li>
-</ul> <p>
-関連。
-</p>
-
- <ul class="org-ul"> <li>なし</li>
-</ul></div>
-</div>
-</div>]]></content>
-  <link href="https://kijimad.github.io/roam/20261201T222439--kdoc-733-performance-insights-が500バイトしか表示できてなかった__draft_permanent.html"/>
-  <id>https://kijimad.github.io/roam/20261201T222439--kdoc-733-performance-insights-が500バイトしか表示できてなかった__draft_permanent.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
-</entry>
-<entry>
-  <title>KDOC 732: Emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める</title>
-  <author><name>kijimaD</name></author>
-  <content type="html"><![CDATA[<div id="content" class="content">
-
- <div id="outline-container-org9fe6951" class="outline-2">
- <h2 id="org9fe6951"> <a href="#org9fe6951">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org9fe6951">
- <ul class="org-ul"> <li>作成
- <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-01 貴島</li>
-</ul></li>
- <li>レビュー
- <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-01 貴島</li>
-</ul></li>
-</ul></div>
-</div>
- <div id="outline-container-orgaa90155" class="outline-2">
- <h2 id="orgaa90155"> <a href="#orgaa90155">概要</a></h2>
- <div class="outline-text-2" id="text-orgaa90155">
- <p>
-Emacs に負の前置引数という概念がある。たとえば  <code>C-- C-f</code> と打つと、  <code>C-f</code> を反転させて1文字前へ戻る。
-</p>
-
- <p>
-これがどういう仕組みなのか気になった。すべてのコマンドに逆向きの動きが定義されているとは思えない。
-</p>
-</div>
-</div>
- <div id="outline-container-org7e28a7b" class="outline-2">
- <h2 id="org7e28a7b"> <a href="#org7e28a7b"> <code>C--</code> はシンボルの  <code>-</code> を渡す</a></h2>
- <div class="outline-text-2" id="text-org7e28a7b">
- <p>
- <code>C-- C-f</code> で何が起きているかを順に見ていく。
-</p>
-
- <p>
- <code>C--</code> には、  <code>M--</code> と同じ  <code>negative-argument</code> が割り当てられている。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-emacs-lisp"> <code>(list (key-binding (kbd &quot;C--&quot;)) (key-binding (kbd &quot;M--&quot;)))
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-nil"> <code>(negative-argument negative-argument)
-</code></pre>
-</div>
-
- <p>
-Emacs Lisp マニュアルによると、  <code>M--</code> が渡すのはシンボル  <code>-</code> で、数値として読むと -1 になる。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-shell"> <code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
-info -f &quot;$etc/../../../info/elisp.info.gz&quot; -n 'Prefix Command Arguments' -o - | sed -n '30,33p'
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-nil"> <code>• The symbol ‘-’.  This indicates that ‘M--’ or ‘C-u -’ was typed,
-  without following digits.  The equivalent numeric value is −1, but
-  some commands make a distinction between the integer −1 and the
-  symbol ‘-’.
-</code></pre>
-</div>
-</div>
-</div>
- <div id="outline-container-org2c5221d" class="outline-2">
- <h2 id="org2c5221d"> <a href="#org2c5221d">受け取り方はinteractiveの指定で決まる</a></h2>
- <div class="outline-text-2" id="text-org2c5221d">
- <p>
-前置引数をどの形で受け取るかは、コマンドごとに  <code>interactive</code> のフォーマットで決まる。指定には1文字のコードを書く。  <code>p</code> と書くと前置引数を数値に直して受け取る。  <code>-</code> は -1 になる。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-shell"> <code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
-info -f &quot;$etc/../../../info/elisp.info.gz&quot; -n 'Interactive Codes' -o - | sed -n '172,174p'
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-nil"> <code>‘p’
-     The numeric prefix argument.  (Note that this ‘p’ is lower case.)
-     No I/O.
-</code></pre>
-</div>
-</div>
-</div>
- <div id="outline-container-orge1a89e4" class="outline-2">
- <h2 id="orge1a89e4"> <a href="#orge1a89e4">forward-charは-1を足して戻る</a></h2>
- <div class="outline-text-2" id="text-orge1a89e4">
- <p>
- <code>C-f</code> に割り当てられている  <code>forward-char</code> の指定を見る。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-emacs-lisp"> <code>(interactive-form 'forward-char)
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-nil"> <code>(interactive &quot;^p&quot;)
-</code></pre>
-</div>
-
- <p>
- <code>p</code> を使っている <sup> <a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>。そのため  <code>C--</code> のあとに  <code>C-f</code> を押すと、  <code>forward-char</code> は -1 を受け取る。
-</p>
-
- <p>
- <code>forward-char</code> は受け取った n をそのまま  <code>move_point</code> に渡し、第2引数には前向きを表す 1 を渡す。
-</p>
-
- <div class="org-src-container">
- <label class="org-src-name"> <span class="listing-number">Listing 1: </span>Emacs 31.1 の src/cmds.c の forward-char</label> <pre class="src src-git-permalink"> <code>https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L78-L81
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-c"> <code>  (Lisp_Object n)
-{
-  return move_point (n, 1);
-}
-</code></pre>
-</div>
-
- <p>
- <code>move_point</code> は第2引数が前向きなら、今の位置に n をそのまま足す。-1 を足すので1文字前へ戻る。
-</p>
-
- <div class="org-src-container">
- <label class="org-src-name"> <span class="listing-number">Listing 2: </span>Emacs 31.1 の src/cmds.c の move_point (n, forward)</label> <pre class="src src-git-permalink"> <code>https://github.com/emacs-mirror/emacs/blob/a360712c9d272d950d8d8255ef74570f7e90b7d9/src/cmds.c#L52
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-c"> <code>new_point = PT + (forward ? XFIXNUM (n) : - XFIXNUM (n));
-</code></pre>
-</div>
-</div>
-</div>
- <div id="outline-container-org24bff08" class="outline-2">
- <h2 id="org24bff08"> <a href="#org24bff08">逆向きにできるのは一部のコマンドだけ</a></h2>
- <div class="outline-text-2" id="text-org24bff08">
- <p>
-以上で見たように、  <code>forward-char</code> は引数を位置にそのまま足すので、逆の操作を定義せずに逆向きを表現できる。引数をこのように計算に使うコマンドなら、同じように逆向きを表現できるだろう。しかし、そういう種類の操作は限られているように見える。
-</p>
-
- <p>
-Emacs マニュアルには、負の引数で逆向きに動くのは、引数を繰り返し回数として読む一部のコマンドだけだと書かれている。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-shell"> <code>etc=$(emacs -Q --batch --eval '(princ data-directory)')
-info -f &quot;$etc/../../../info/emacs.info.gz&quot; -n 'Arguments' -o - | sed -n '8,13p'
-</code></pre>
-</div>
-
- <div class="org-src-container">
- <pre class="src src-nil"> <code>“numeric argument” (also called a “prefix argument”).  Some commands
-interpret the argument as a repetition count.  For example, giving ‘C-f’
-an argument of ten causes it to move point forward by ten characters
-instead of one.  With these commands, no argument is equivalent to an
-argument of one, and negative arguments cause them to move or act in the
-opposite direction.
-</code></pre>
-</div>
-</div>
-</div>
- <div id="outline-container-orgddcd150" class="outline-2">
- <h2 id="orgddcd150"> <a href="#orgddcd150">関連</a></h2>
- <div class="outline-text-2" id="text-orgddcd150">
- <p>
-抽象。
-</p>
-
- <ul class="org-ul"> <li>引数の符号を足し算にそのまま流すと、逆の操作を別に書かなくて済む</li>
-</ul> <p>
-関連。
-</p>
-
- <ul class="org-ul"> <li>前提:  <a href="20261018T122448--kdoc-703-emacs-lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める__permanent.html#ID-20261018T122448">KDOC 703: Emacs Lispのinteractiveの指定は対話的に呼んだときだけ引数を埋める</a>。  <code>&quot;p&quot;</code> で前置引数が数値になるのは、この  <code>interactive</code> の仕組みによる</li>
-</ul></div>
-</div>
- <div id="footnotes">
- <h2 class="footnotes">Footnotes: </h2>
- <div id="text-footnotes">
-
- <div class="footdef"> <sup> <a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"> <p class="footpara">
- <code>&quot;^p&quot;</code> の  <code>^</code> は別の機能のための印で、Shift を押しながら  <code>C-f</code> を打つと範囲選択できるようにしている。
-</p></div></div>
-
-
-</div>
-</div></div>]]></content>
-  <link href="https://kijimad.github.io/roam/20261201T222256--kdoc-732-emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める__permanent.html"/>
-  <id>https://kijimad.github.io/roam/20261201T222256--kdoc-732-emacsの負の前置引数は-1を渡すだけで、逆向きに動くかはコマンドが決める__permanent.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
-</entry>
-<entry>
-  <title>KDOC 731: スターシステムの可能性を垣間見る</title>
-  <author><name>kijimaD</name></author>
-  <content type="html"><![CDATA[<div id="content" class="content">
-
- <div id="outline-container-org8fb28e9" class="outline-2">
- <h2 id="org8fb28e9"> <a href="#org8fb28e9">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org8fb28e9">
- <ul class="org-ul"> <li>作成
- <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
-</ul></li>
-</ul> <ul class="org-ul"> <li>レビュー
- <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
-</ul></li>
-</ul></div>
-</div>
- <div id="outline-container-orgf10dfa7" class="outline-2">
- <h2 id="orgf10dfa7"> <a href="#orgf10dfa7">概要</a></h2>
- <div class="outline-text-2" id="text-orgf10dfa7">
- <p>
-なし。
-</p>
-</div>
-</div>
- <div id="outline-container-org2ddb50a" class="outline-2">
- <h2 id="org2ddb50a"> <a href="#org2ddb50a">関連</a></h2>
- <div class="outline-text-2" id="text-org2ddb50a">
- <p>
-抽象。
-</p>
-
- <ul class="org-ul"> <li>なし</li>
-</ul> <p>
-関連。
-</p>
-
- <ul class="org-ul"> <li>なし</li>
-</ul></div>
-</div>
-</div>]]></content>
-  <link href="https://kijimad.github.io/roam/20261123T011446--kdoc-731-スターシステムの可能性を垣間見る__draft_essay.html"/>
-  <id>https://kijimad.github.io/roam/20261123T011446--kdoc-731-スターシステムの可能性を垣間見る__draft_essay.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
-</entry>
-<entry>
-  <title>KDOC 728: Zanzibar を認可のリファレンスにする</title>
-  <author><name>kijimaD</name></author>
-  <content type="html"><![CDATA[<div id="content" class="content">
-
- <div id="outline-container-org4005351" class="outline-2">
- <h2 id="org4005351"> <a href="#org4005351">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org4005351">
- <ul class="org-ul"> <li>作成
- <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
-</ul></li>
-</ul> <ul class="org-ul"> <li>レビュー
- <ul class="org-ul"> <li class="off"> <input type="checkbox"></input> &lt;署名&gt;</li>
-</ul></li>
-</ul></div>
-</div>
- <div id="outline-container-orge678108" class="outline-2">
- <h2 id="orge678108"> <a href="#orge678108">概要</a></h2>
- <div class="outline-text-2" id="text-orge678108">
- <p>
-なし。
-</p>
-</div>
-</div>
- <div id="outline-container-org72133ce" class="outline-2">
- <h2 id="org72133ce"> <a href="#org72133ce">関連</a></h2>
- <div class="outline-text-2" id="text-org72133ce">
- <p>
-抽象。
-</p>
-
- <ul class="org-ul"> <li>なし</li>
-</ul> <p>
-関連。
-</p>
-
- <ul class="org-ul"> <li>なし</li>
-</ul></div>
-</div>
-</div>]]></content>
-  <link href="https://kijimad.github.io/roam/20261109T210343--kdoc-728-zanzibar-を認可のリファレンスにする__draft_permanent.html"/>
-  <id>https://kijimad.github.io/roam/20261109T210343--kdoc-728-zanzibar-を認可のリファレンスにする__draft_permanent.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
-</entry>
-<entry>
-  <title>KDOC 725: したまちミュージアムを観察する</title>
-  <author><name>kijimaD</name></author>
-  <content type="html"><![CDATA[<div id="content" class="content">
-
- <div id="outline-container-org8d77d19" class="outline-2">
- <h2 id="org8d77d19"> <a href="#org8d77d19">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org8d77d19">
- <ul class="org-ul"> <li>作成
- <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-14 貴島</li>
-</ul></li>
- <li>レビュー
- <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-12-14 貴島</li>
-</ul></li>
-</ul></div>
-</div>
- <div id="outline-container-orga116a35" class="outline-2">
- <h2 id="orga116a35"> <a href="#orga116a35">概要</a></h2>
- <div class="outline-text-2" id="text-orga116a35">
- <p>
-したまちミュージアムは東京都台東区にある、下町の暮らしについての博物館である。
-</p>
-
- <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d8407.059359683748!2d139.7727531!3d35.7102379!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188d00499a58bd%3A0xd389e19d949ab122!2sShitamachi%20Museum!5e1!3m2!1sen!2sjp!4v1794226340175!5m2!1sen!2sjp" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</div>
-</div>
- <div id="outline-container-org493a3f0" class="outline-2">
- <h2 id="org493a3f0"> <a href="#org493a3f0">メモ</a></h2>
- <div class="outline-text-2" id="text-org493a3f0">
- <ul class="org-ul"> <li>上野公園の中にある。3階は不忍池が見渡せる</li>
- <li>時間ごとに催しがある。紙芝居をやっていた。</li>
- <li>建物内に、昭和30年代をモデルにした家屋と庭があり、ノスタルジックな気持ちにさせる。家屋には靴を脱いで入れて、タイムスリップしたように家具や物品を楽しめる。ちゃぶ台の前に置いてある座布団に座ると、時計の針の音だけが聞こえて、心が落ち着いた</li>
- <li>明示〜昭和時代の文物が展示されている</li>
-</ul></div>
-</div>
- <div id="outline-container-org8ddc225" class="outline-2">
- <h2 id="org8ddc225"> <a href="#org8ddc225">関連</a></h2>
- <div class="outline-text-2" id="text-org8ddc225">
- <p>
-抽象。
-</p>
-
- <ul class="org-ul"> <li>昔の暮らしの空間に実際に入れると、その時代に戻ったような気持ちになる</li>
-</ul> <p>
-関連。
-</p>
-
- <ul class="org-ul"> <li>類似:  <a href="20240908T194251--kdoc-240-漱石山房記念館を観察する__essay.html#ID-20240908T194251">KDOC 240: 漱石山房記念館を観察する</a>。博物館の建物の中に家をまるごと再現している点が共通する</li>
- <li>類似:  <a href="20250126T184359--kdoc-330-新宿歴史博物館を観察する__essay.html#ID-20250126T184359">KDOC 330: 新宿歴史博物館を観察する</a>。再現された昔の住宅に実際に入って、当時の雰囲気を味わえる点が共通する</li>
- <li>類似:  <a href="20261019T083732--kdoc-718-食とくらしの小さな博物館を観察する__essay.html#ID-20261019T083732">KDOC 718: 食とくらしの小さな博物館を観察する</a>。昭和の暮らしの物品が懐かしさを呼ぶ点が共通する</li>
-</ul></div>
-</div>
- <div id="outline-container-orgd18975e" class="outline-2">
- <h2 id="orgd18975e"> <a href="#orgd18975e">Backlinks</a></h2>
- <div class="outline-text-2" id="text-orgd18975e">
- <ul class="org-ul"> <li> <a href="./20240908T180537--kdoc-238-他人の博物館を観察して参考にする__project.html">KDOC 238: 他人の博物館を観察して参考にする</a></li>
-</ul></div>
-</div>
-</div>]]></content>
-  <link href="https://kijimad.github.io/roam/20261108T112751--kdoc-725-したまちミュージアムを観察する__essay.html"/>
-  <id>https://kijimad.github.io/roam/20261108T112751--kdoc-725-したまちミュージアムを観察する__essay.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
-</entry>
-<entry>
-  <title>KDOC 722: 同じテーブルを条件違いで UNION ALL すると枝の数だけスキャンする</title>
-  <author><name>kijimaD</name></author>
-  <content type="html"><![CDATA[<div id="content" class="content">
-
- <div id="outline-container-org9b3a64c" class="outline-2">
- <h2 id="org9b3a64c"> <a href="#org9b3a64c">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org9b3a64c">
- <ul class="org-ul"> <li>作成
- <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-11-02 貴島</li>
-</ul></li>
- <li>レビュー
- <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-11-02 貴島</li>
-</ul></li>
-</ul></div>
-</div>
- <div id="outline-container-org454375a" class="outline-2">
- <h2 id="org454375a"> <a href="#org454375a">概要</a></h2>
- <div class="outline-text-2" id="text-org454375a">
- <p>
-AWS Athena のクエリで、同じテーブルから一部のパラメータだけが異なる SELECT を UNION ALL で結合していた。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-sql"> <code>SELECT ... WHERE user.id = 'A'
-  UNION ALL SELECT ... WHERE user.id = 'B'
-  UNION ALL SELECT ... WHERE user.id = 'C'
-</code></pre>
-</div>
-
- <p>
-これは問題なく動いていたが、ある日クエリ実行がタイムアウトした。UNION ALL の SELECT はそれぞれ別に実行されるので、同じテーブルを SELECT ごとに読み直していた。3つの SELECT なら3回スキャンすることになる。効率がよくない。
-</p>
-
- <p>
-条件を IN にまとめると、テーブルを1回読むだけで済む。
-</p>
-
- <div class="org-src-container">
- <pre class="src src-sql"> <code>SELECT ... WHERE user.id IN ('A', 'B', 'C')
-</code></pre>
-</div>
-</div>
-</div>
- <div id="outline-container-orgdbf1e8c" class="outline-2">
- <h2 id="orgdbf1e8c"> <a href="#orgdbf1e8c">関連</a></h2>
- <div class="outline-text-2" id="text-orgdbf1e8c">
- <p>
-抽象。
-</p>
-
- <ul class="org-ul"> <li>同じ意味でも書き方でスキャン量が変わる</li>
-</ul> <p>
-関連。
-</p>
-
- <ul class="org-ul"> <li>対比:  <a href="20260320T222157--kdoc-557-unionはselectしたフィールドでないとorder-byできない__permanent.html#ID-20260320T222157">KDOC 557: UNIONはSELECTしたフィールドでないとORDER BYできない</a>。同じ UNION の話だが、あちらは書き方の制約、こちらは実行コスト</li>
- <li>対比:  <a href="20261012T154743--kdoc-658-集計や並べ替えの後ろにある-limit-は読む行を減らさない__permanent.html#ID-20261012T154743">KDOC 658: 集計や並べ替えの後ろにある LIMIT は読む行を減らさない</a>。結果の形ではなく読む量でコストが決まる点で共通する。あちらは読む量の減らない書き方、こちらは減る書き換え</li>
-</ul></div>
-</div>
-</div>]]></content>
-  <link href="https://kijimad.github.io/roam/20261101T224106--kdoc-722-同じテーブルを条件違いで-union-all-すると枝の数だけスキャンする__permanent.html"/>
-  <id>https://kijimad.github.io/roam/20261101T224106--kdoc-722-同じテーブルを条件違いで-union-all-すると枝の数だけスキャンする__permanent.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 <entry>
   <title>KDOC 714: 『Go言語でつくるインタプリタ』</title>
   <author><name>kijimaD</name></author>
   <content type="html"><![CDATA[<div id="content" class="content">
 
- <div id="outline-container-org839c3f6" class="outline-2">
- <h2 id="org839c3f6"> <a href="#org839c3f6">この文書のステータス</a></h2>
- <div class="outline-text-2" id="text-org839c3f6">
+ <div id="outline-container-org710a10c" class="outline-2">
+ <h2 id="org710a10c"> <a href="#org710a10c">この文書のステータス</a></h2>
+ <div class="outline-text-2" id="text-org710a10c">
  <ul class="org-ul"> <li>作成
  <ul class="org-ul"> <li class="on"> <input type="checkbox" checked="checked"></input> 2026-10-18 貴島</li>
 </ul></li>
@@ -1332,24 +1332,24 @@ AWS Athena のクエリで、同じテーブルから一部のパラメータだ
 </ul></li>
 </ul></div>
 </div>
- <div id="outline-container-org1b286d6" class="outline-2">
- <h2 id="org1b286d6"> <a href="#org1b286d6">概要</a></h2>
- <div class="outline-text-2" id="text-org1b286d6">
+ <div id="outline-container-orgf651928" class="outline-2">
+ <h2 id="orgf651928"> <a href="#orgf651928">概要</a></h2>
+ <div class="outline-text-2" id="text-orgf651928">
  <p>
  <a href="https://www.oreilly.co.jp/books/9784873118222/">『Go言語でつくるインタプリタ』</a>は、Goで小さな言語Monkeyのインタプリタを作る本である。
 </p>
 </div>
 </div>
- <div id="outline-container-org69ec4d9" class="outline-2">
- <h2 id="org69ec4d9"> <a href="#org69ec4d9">メモ</a></h2>
- <div class="outline-text-2" id="text-org69ec4d9">
+ <div id="outline-container-orgedace2a" class="outline-2">
+ <h2 id="orgedace2a"> <a href="#orgedace2a">メモ</a></h2>
+ <div class="outline-text-2" id="text-orgedace2a">
  <ul class="org-ul"> <li>字句解析で文字列をトークン列にし、構文解析でトークン列をASTにし、ASTを評価する。付録ではASTを受け取って書き換えて返すマクロ展開を足す</li>
  <li>一通り写経した。部分ごとのコードは読めたが、別の言語で同じものを作れるほどには腑に落ちていない</li>
 </ul></div>
 </div>
- <div id="outline-container-orgceae56f" class="outline-2">
- <h2 id="orgceae56f"> <a href="#orgceae56f">関連</a></h2>
- <div class="outline-text-2" id="text-orgceae56f">
+ <div id="outline-container-orgaa7a32e" class="outline-2">
+ <h2 id="orgaa7a32e"> <a href="#orgaa7a32e">関連</a></h2>
+ <div class="outline-text-2" id="text-orgaa7a32e">
  <ul class="org-ul"> <li>参考:  <a href="20230815T231456--kdoc-27-cコンパイラを書く__project.html#ID-20230815T231456">KDOC 27: Cコンパイラを書く</a>。字句解析あたりはそのまま流用できるところが多かった</li>
  <li>対比:  <a href="20240612T133312--kdoc-190-『rubyのしくみ-ruby-under-a-microscope』__book.html#ID-20240612T133312">KDOC 190: 『Rubyのしくみ Ruby Under a Microscope』</a>。Monkey は AST を木のまま辿って評価する。Ruby は AST をバイトコードにしてから仮想マシンで実行する</li>
  <li>追加調査:  <a href="20241116T014236--kdoc-289-『コンパイラとバーチャルマシン』__book.html#ID-20241116T014236">KDOC 289: 『コンパイラとバーチャルマシン』</a>。Monkey と バーチャルマシンにはどういった違いがあるか</li>
@@ -1359,6 +1359,6 @@ AWS Athena のクエリで、同じテーブルから一部のパラメータだ
 </div>]]></content>
   <link href="https://kijimad.github.io/roam/20261018T141334--kdoc-714-『go言語でつくるインタプリタ』__book.html"/>
   <id>https://kijimad.github.io/roam/20261018T141334--kdoc-714-『go言語でつくるインタプリタ』__book.html</id>
-  <updated>2026-12-15T00:37:00+09:00</updated>
+  <updated>2026-12-15T00:55:00+09:00</updated>
 </entry>
 </feed>
