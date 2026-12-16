@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-15 火 00:55 -->
+<!-- 2026-12-17 木 01:26 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>KDOC 726: time コマンドで使用メモリの最大値を測る</title>
+<title>KDOC 726: time コマンドで物理メモリ使用量の最大値を測る</title>
 <meta name="author" content="kijimaD" />
 <meta name="generator" content="Org Mode" />
 <link rel='shortcut icon' type='image/x-icon' href='https://kijimad.github.io/roam/favicon.ico' /><link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' media='print' onload='this.media="all"' /><link rel='preload' href='https://kijimad.github.io/roam/css/fonts/izumi16.woff2' as='font' type='font/woff2' crossorigin /><link rel='stylesheet' href='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/styles/base16/gruvbox-dark-medium.min.css' /><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/highlight.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/haskell.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/clojure.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/scala.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/lisp.min.js'></script><script defer src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.11.1/build/languages/dockerfile.min.js'></script><script>addEventListener('DOMContentLoaded', () => {
@@ -21,30 +21,48 @@
 <div><div class="header"><div class="container"><div class="row"><div class="col-sm-12 col-md-12"><nav class="navbar navbar-light"/></div></div></div></div></div>
 </div>
 <div id="content" class="content">
-<h1 class="title">KDOC 726: time コマンドで使用メモリの最大値を測る</h1>
-<div id="outline-container-orgf2c31ca" class="outline-2">
-<h2 id="orgf2c31ca"><a href="#orgf2c31ca">この文書のステータス</a></h2>
-<div class="outline-text-2" id="text-orgf2c31ca">
+<h1 class="title">KDOC 726: time コマンドで物理メモリ使用量の最大値を測る</h1>
+<div id="outline-container-org0f495fa" class="outline-2">
+<h2 id="org0f495fa"><a href="#org0f495fa">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org0f495fa">
 <ul class="org-ul">
 <li>作成
 <ul class="org-ul">
-<li class="off"><input type='checkbox' /> &lt;署名&gt;</li>
+<li class="on"><input type='checkbox' checked='checked' /> 2026-12-16 貴島</li>
 </ul></li>
-</ul>
-
-<ul class="org-ul">
 <li>レビュー
 <ul class="org-ul">
-<li class="off"><input type='checkbox' /> &lt;署名&gt;</li>
+<li class="on"><input type='checkbox' checked='checked' /> 2026-12-16 貴島</li>
 </ul></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org53e1e22" class="outline-2">
-<h2 id="org53e1e22"><a href="#org53e1e22">概要</a></h2>
-<div class="outline-text-2" id="text-org53e1e22">
+<div id="outline-container-orgf919276" class="outline-2">
+<h2 id="orgf919276"><a href="#orgf919276">概要</a></h2>
+<div class="outline-text-2" id="text-orgf919276">
+<p>
+特定のプロセスの、物理メモリ使用量(RSS)の最大値を知りたいことがある。 GNU time(<code>/usr/bin/time</code>)で計測できる。
+</p>
+
+<p>
+書式の <code>%M</code> は、プロセスが生きている間、物理メモリ使用量の最大値を、KB 単位で表す。
+</p>
+
 <div class="org-src-container">
-<pre class="src src-shell"><code>/usr/bin/time -f 'maxRSS=%MKB' sleep 1
+<label class="org-src-name"><span class="listing-number">Listing 1: </span>man time(GNU time 1.9)の書式指定</label><pre class="src src-shell"><code>dpkg-query -W time
+MANWIDTH=80 man 1 time | grep -A1 -E 'Maximum resident'
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-nil"><code>time	1.9-0.2build1
+            M      Maximum resident set size of the process  during  its  life‐
+                   time, in Kilobytes.
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<label class="org-src-name"><span class="listing-number">Listing 2: </span>sleep を計測する</label><pre class="src src-shell"><code>/usr/bin/time -f 'maxRSS=%MKB' sleep 1
 </code></pre>
 </div>
 
@@ -52,27 +70,17 @@
 <pre class="src src-nil"><code>maxRSS=2272KB
 </code></pre>
 </div>
-
-<div class="org-src-container">
-<pre class="src src-shell"><code>/usr/bin/time -f 'maxRSS=%MKB' cat 'a'
-</code></pre>
-</div>
-
-<div class="org-src-container">
-<pre class="src src-nil"><code>maxRSS=2276KB
-</code></pre>
 </div>
 </div>
-</div>
-<div id="outline-container-org45fcea6" class="outline-2">
-<h2 id="org45fcea6"><a href="#org45fcea6">関連</a></h2>
-<div class="outline-text-2" id="text-org45fcea6">
+<div id="outline-container-orgc5d9c8d" class="outline-2">
+<h2 id="orgc5d9c8d"><a href="#orgc5d9c8d">関連</a></h2>
+<div class="outline-text-2" id="text-orgc5d9c8d">
 <p>
 抽象。
 </p>
 
 <ul class="org-ul">
-<li>なし</li>
+<li>途中を見張らなくても、終わったあとに一生のうちの最大値をまとめて受け取れる</li>
 </ul>
 
 <p>
@@ -80,7 +88,15 @@
 </p>
 
 <ul class="org-ul">
-<li>なし</li>
+<li>対比: <a href="20240420T224401--kdoc-137-watchとps-auxでプロセスの使用メモリを観察できる__permanent.html#ID-20240420T224401">KDOC 137: watchとps auxでプロセスの使用メモリを観察できる</a>。どちらも RSS を見るが、ps はその瞬間の値を拾い、time は終了後に生涯の最大値を1つ返すので、ピークを取り逃さない</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-orgef005df" class="outline-2">
+<h2 id="orgef005df"><a href="#orgef005df">Backlinks</a></h2>
+<div class="outline-text-2" id="text-orgef005df">
+<ul class="org-ul">
+<li><a href="./20261108T231615--kdoc-727-time-と-usrbintime-は異なる__permanent.html">KDOC 727: time と /usr/bin/time は異なる</a></li>
 </ul>
 </div>
 </div>
