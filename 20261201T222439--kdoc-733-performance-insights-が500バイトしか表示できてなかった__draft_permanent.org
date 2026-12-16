@@ -66,7 +66,27 @@
 * 概要
 # 本文(見出しも設定する)
 
-パラメータグループではデフォルト通り4KB になっているが、表示されてなかった。500バイトは AWS マネジメントコンソールの画面上の制限のようである。
+CloudWatch Database Insights で、長いクエリの SQL テキストが500バイトまでしか表示されていなかった。
+
+切れていたのは画面上の表示だけで、データベース側には最後まで保存されていた。 ~aws pi~ コマンドで同じクエリを取得すると、切れずに表示された。
+
+500バイトという制限は、旧 Performance Insights のドキュメントに書かれていた。このドキュメントでは画面で表示量を増やせるとされていたが、いまはページがなくなっており、新しい画面にもそのセクションや設定は見当たらなかった。Performance Insights から CloudWatch Database Insights へ移行した影響と推測している。表示が500バイトで切れる挙動は、いまもドキュメントのとおりである。
+
+#+caption: 現在は存在しないページ(Web Archive)
+#+begin_quote
+デフォルトでは、[トップ SQL] テーブルの各行には SQL ステートメントごとに 500 バイトの SQL テキストが表示されます。
+SQL ステートメントのサイズが 500 バイトを超える場合、Top SQL テーブルの SQL text セクションでテキストの表示量を増やすことができます。
+[[https://web.archive.org/web/20260702143136/https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/AuroraUserGuide/USER_PerfInsights.UsingDashboard.SQLTextSize.html][Performance Insights ダッシュボードでより多くの SQL テキストにアクセスする - Amazon Aurora]]
+#+end_quote
+
+データベース側で記録できるクエリの長さは、PostgreSQL のパラメータ ~track_activity_query_size~ で決まる。Aurora PostgreSQL のデフォルトのパラメータグループでは4096バイトで、PostgreSQL のデフォルトの1024バイトより大きかった。
+
+#+begin_quote
+track_activity_query_size (integer)
+pg_stat_activity.queryフィールドに対し、それぞれの活動中のセッションで現在実行されているコマンドを追跡記録するため予約されるメモリ量を指定します。 この値が単位なしで指定された場合は、バイト単位であるとみなします。 デフォルトの値は1024バイトです。 このパラメータはサーバ起動時のみ設定可能です。
+
+[[https://www.postgresql.jp/docs/16/runtime-config-statistics.html#RUNTIME-CONFIG-STATISTICS][20.9. 実行時統計情報]]
+#+end_quote
 
 * 関連
 # 関連するエントリ。書いているファイルから見て、なぜ関連させたか書く。意味のあるつながりを意識的につくる。

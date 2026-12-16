@@ -1,0 +1,95 @@
+:properties:
+:ID: 20261108T231615
+:end:
+#+title:      KDOC 727: time と /usr/bin/time は異なる
+#+date:       [2026-11-08 Sun 23:16]
+#+filetags:   :permanent:
+#+identifier: 20261108T231615
+
+* この文書のステータス
+- 作成
+  - [X] 2026-12-17 貴島
+- レビュー
+  - [X] 2026-12-17 貴島
+
+* 概要
+
+外部コマンドの GNU time(~/usr/bin/time~)と、bash キーワードの ~time~ は異なる。
+
+bash の ~time~ が出せるのは時間だけで、メモリは出せない。出力の書式を決める ~TIMEFORMAT~ には、経過時間(~%R~)、ユーザーモードの CPU 時間(~%U~)、システムモードの CPU 時間(~%S~)、CPU 使用率(~%P~)しかない。最大 RSS(~%M~)などの資源の使用量を出せるのは GNU time である。
+
+#+caption: man bash の TIMEFORMAT の節
+#+begin_src shell :results output
+bash --version | head -1
+MANWIDTH=80 man 1 bash 2>/dev/null | grep -A11 -E '^ +TIMEFORMAT$'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+     TIMEFORMAT
+            The value of this parameter is used as a format  string  specifying
+            how the timing information for pipelines prefixed with the time re‐
+            served word should be displayed.  The % character introduces an es‐
+            cape  sequence  that  is expanded to a time value or other informa‐
+            tion.  The escape sequences and their meanings are as follows;  the
+            braces denote optional portions.
+            %%        A literal %.
+            %[p][l]R  The elapsed time in seconds.
+            %[p][l]U  The number of CPU seconds spent in user mode.
+            %[p][l]S  The number of CPU seconds spent in system mode.
+            %P        The CPU percentage, computed as (%U + %S) / %R.
+#+end_src
+
+bash の ~time~ はシェルのキーワード(予約語)である。予約語にしたことで、組み込みコマンドやシェル関数、パイプラインを計れる。外部コマンドの time では、これらを計るのは難しい。
+
+#+begin_quote
+Providing time as a reserved word permits the timing of shell builtins, shell functions, and pipelines. An external time command cannot time these easily.
+
+[[https://www.gnu.org/software/bash/manual/html_node/Pipelines.html][Pipelines (Bash Reference Manual)]](2026-12-17 参照)
+#+end_quote
+
+#+caption: man bash の予約語の節
+#+begin_src shell :results output
+type time
+MANWIDTH=80 man 1 bash 2>/dev/null | grep -A8 -E '^RESERVED WORDS'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+time is a shell keyword
+RESERVED WORDS
+     Reserved  words  are  words that have a special meaning to the shell.  The
+     following words are recognized as reserved when unquoted  and  either  the
+     first  word  of  a  command (see SHELL GRAMMAR below), the third word of a
+     case or select command (only in is valid), or the third word of a for com‐
+     mand (only in and do are valid):
+
+     ! case  coproc  do done elif else esac fi for function if in  select  then
+     until while { } time [[ ]]
+#+end_src
+
+コマンドの先頭でクォートしない ~time~ は予約語として扱われる。そのため bash で GNU time を使うときは、パスを書いて呼ぶ。
+
+#+caption: man time(GNU time 1.9)
+#+begin_src shell :results output
+dpkg-query -W time
+MANWIDTH=80 man 1 time | grep -A1 -E 'Users  of  the bash'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+time	1.9-0.2build1
+     Users  of  the bash shell need to use an explicit path in order to run the
+     external time command and not the shell builtin variant.  On system  where
+#+end_src
+
+* 関連
+
+抽象。
+
+- 同じ名前でも、どこで解決されるかによって別のものが動く
+
+関連。
+
+- 具体例: [[id:20261108T231023][KDOC 726: time コマンドで物理メモリ使用量の最大値を測る]]。メモリの最大値は bash の time では出せないので、パスを書いて GNU time を呼ぶ

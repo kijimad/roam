@@ -1,0 +1,52 @@
+:properties:
+:ID: 20261108T231023
+:end:
+#+title:      KDOC 726: time コマンドで物理メモリ使用量の最大値を測る
+#+date:       [2026-11-08 Sun 23:10]
+#+filetags:   :permanent:
+#+identifier: 20261108T231023
+
+* この文書のステータス
+- 作成
+  - [X] 2026-12-16 貴島
+- レビュー
+  - [X] 2026-12-16 貴島
+
+* 概要
+
+特定のプロセスの、物理メモリ使用量(RSS)の最大値を知りたいことがある。 GNU time(~/usr/bin/time~)で計測できる。
+
+書式の ~%M~ は、プロセスが生きている間、物理メモリ使用量の最大値を、KB 単位で表す。
+
+#+caption: man time(GNU time 1.9)の書式指定
+#+begin_src shell :results output
+  dpkg-query -W time
+  MANWIDTH=80 man 1 time | grep -A1 -E 'Maximum resident'
+#+end_src
+
+#+RESULTS:
+#+begin_src
+time	1.9-0.2build1
+            M      Maximum resident set size of the process  during  its  life‐
+                   time, in Kilobytes.
+#+end_src
+
+#+caption: sleep を計測する
+#+begin_src shell
+/usr/bin/time -f 'maxRSS=%MKB' sleep 1
+#+end_src
+
+#+RESULTS:
+#+begin_src
+maxRSS=2272KB
+#+end_src
+
+* 関連
+
+抽象。
+
+- 途中を見張らなくても、終わったあとに一生のうちの最大値をまとめて受け取れる
+
+関連。
+
+- 対比: [[id:20240420T224401][KDOC 137: watchとps auxでプロセスの使用メモリを観察できる]]。どちらも RSS を見るが、ps はその瞬間の値を拾い、time は終了後に生涯の最大値を1つ返すので、ピークを取り逃さない
