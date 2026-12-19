@@ -2,6 +2,24 @@
 
 メモのレビューは `zettel-review` スキルの手順で行う。
 
+## メモの作成
+
+新しいメモは Write で手作りせず、起動中の Emacs に `emacsclient --eval` で `denote-create-note` させる。front matter(`:ID:`、`#+filetags: :draft:<タグ>:`)とテンプレート(`~/.emacs.d/resources/` の head + entry/project)は `~/.emacs.d/conf/index.el` の denote 設定が入れる。続けて `kd/denote-kdoc-rename` で `KDOC n` を採番し、ファイル名を front matter に合わせる。
+
+- タグは `denote-known-keywords` から選ぶ(permanent book structure project wiki essay)。`draft` はテンプレートが付ける
+- テンプレートは通常 `entry`、プロジェクトは `project`
+- `kd/denote-kdoc-rename` はカレントディレクトリのファイル名から最大番号を探すので、`default-directory` を roam にする
+- タイトルに `=` や `--` を入れない。denote がシグネチャなどと誤読する
+
+```elisp
+(let ((default-directory (expand-file-name "~/roam/")))
+  (save-window-excursion
+    (denote-create-note "<タイトル>" (list "essay") 'org nil nil 'entry)
+    (kd/denote-kdoc-rename)
+    (save-buffer)
+    (prog1 (buffer-file-name) (kill-buffer))))
+```
+
 ## コードブロックの実行
 
 メモのコードブロックを実行して `#+RESULTS:` を埋めるときは、起動中の Emacs に `emacsclient --eval` で実行させる。素の `emacs --batch` では手元の `org-babel-default-header-args`(`:wrap "src"` など)やパッケージ(ob-git-permalink など)が効かず、結果の形が変わる。
