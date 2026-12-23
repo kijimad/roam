@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 月 01:26 -->
+<!-- 2026-12-24 木 00:27 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KDOC 501: インデックスはディスク容量・書き込み時間・計画時間を増やす</title>
@@ -22,9 +22,9 @@
 </div>
 <div id="content" class="content">
 <h1 class="title">KDOC 501: インデックスはディスク容量・書き込み時間・計画時間を増やす</h1>
-<div id="outline-container-orgec61374" class="outline-2">
-<h2 id="orgec61374"><a href="#orgec61374">この文書のステータス</a></h2>
-<div class="outline-text-2" id="text-orgec61374">
+<div id="outline-container-org9c7391a" class="outline-2">
+<h2 id="org9c7391a"><a href="#org9c7391a">この文書のステータス</a></h2>
+<div class="outline-text-2" id="text-org9c7391a">
 <ul class="org-ul">
 <li>作成
 <ul class="org-ul">
@@ -37,9 +37,9 @@
 </ul>
 </div>
 </div>
-<div id="outline-container-org142a742" class="outline-2">
-<h2 id="org142a742"><a href="#org142a742">概要</a></h2>
-<div class="outline-text-2" id="text-org142a742">
+<div id="outline-container-orgdb14221" class="outline-2">
+<h2 id="orgdb14221"><a href="#orgdb14221">概要</a></h2>
+<div class="outline-text-2" id="text-orgdb14221">
 <p>
 <a href="https://syu-m-5151.hatenablog.com/entry/2025/11/25/135220">「Postgres で試した？」と聞き返せるようになるまでもしくはなぜ私は雰囲気で技術を語るのか？ — Just use Postgres 読書感想文</a>のOver-Indexingを読んで、インデックスの具体的なオーバヘッドを知った。
 </p>
@@ -56,9 +56,9 @@
 これらをじっさいに試す。
 </p>
 </div>
-<div id="outline-container-org184422f" class="outline-3">
-<h3 id="org184422f"><a href="#org184422f">作成時のディスク容量</a></h3>
-<div class="outline-text-3" id="text-org184422f">
+<div id="outline-container-org684b218" class="outline-3">
+<h3 id="org684b218"><a href="#org684b218">作成時のディスク容量</a></h3>
+<div class="outline-text-3" id="text-org684b218">
 <p>
 レコードを作成して、インデックスのディスク容量を見る。
 </p>
@@ -125,9 +125,9 @@ SELECT pg_size_pretty(pg_relation_size('idx_users_name'));
 </p>
 </div>
 </div>
-<div id="outline-container-orgdaae318" class="outline-3">
-<h3 id="orgdaae318"><a href="#orgdaae318">更新時のコスト</a></h3>
-<div class="outline-text-3" id="text-orgdaae318">
+<div id="outline-container-org182e10c" class="outline-3">
+<h3 id="org182e10c"><a href="#org182e10c">更新時のコスト</a></h3>
+<div class="outline-text-3" id="text-org182e10c">
 <p>
 インデックスの有無を変えてレコードを更新したときの時間を見る。
 </p>
@@ -226,9 +226,9 @@ UPDATE users SET name = 'def';
 </p>
 </div>
 </div>
-<div id="outline-container-org31ea7e2" class="outline-3">
-<h3 id="org31ea7e2"><a href="#org31ea7e2">計画時間のコスト</a></h3>
-<div class="outline-text-3" id="text-org31ea7e2">
+<div id="outline-container-orgc2b72d1" class="outline-3">
+<h3 id="orgc2b72d1"><a href="#orgc2b72d1">計画時間のコスト</a></h3>
+<div class="outline-text-3" id="text-orgc2b72d1">
 <div class="org-src-container">
 <pre class="src src-sql"><code>CREATE TABLE users (
     name varchar(255)
@@ -320,9 +320,9 @@ SELECT * FROM users WHERE name = 'WITH_INDEX';
 </p>
 </div>
 </div>
-<div id="outline-container-org9c147cc" class="outline-3">
-<h3 id="org9c147cc"><a href="#org9c147cc">大量インデックスの計画コスト</a></h3>
-<div class="outline-text-3" id="text-org9c147cc">
+<div id="outline-container-org5a29b69" class="outline-3">
+<h3 id="org5a29b69"><a href="#org5a29b69">大量インデックスの計画コスト</a></h3>
+<div class="outline-text-3" id="text-org5a29b69">
 <p>
 インデックス増加による計画時間の増加を見る。
 </p>
@@ -523,9 +523,9 @@ SELECT name1 FROM users WHERE name1 = 'xx';
 </ul>
 </div>
 </div>
-<div id="outline-container-org01e2c7a" class="outline-3">
-<h3 id="org01e2c7a"><a href="#org01e2c7a">挿入時のコスト</a></h3>
-<div class="outline-text-3" id="text-org01e2c7a">
+<div id="outline-container-orgac2e2a9" class="outline-3">
+<h3 id="orgac2e2a9"><a href="#orgac2e2a9">挿入時のコスト</a></h3>
+<div class="outline-text-3" id="text-orgac2e2a9">
 <p>
 インデックスの有無を変えてレコードを挿入したときの時間を見る。
 </p>
@@ -625,9 +625,9 @@ Execution Time が 118.892 ms -&gt; 267.930 ms 。
 </div>
 </div>
 </div>
-<div id="outline-container-org26e8954" class="outline-2">
-<h2 id="org26e8954"><a href="#org26e8954">関連</a></h2>
-<div class="outline-text-2" id="text-org26e8954">
+<div id="outline-container-orge803974" class="outline-2">
+<h2 id="orge803974"><a href="#orge803974">関連</a></h2>
+<div class="outline-text-2" id="text-orge803974">
 <p>
 抽象。
 </p>
@@ -646,9 +646,9 @@ Execution Time が 118.892 ms -&gt; 267.930 ms 。
 </ul>
 </div>
 </div>
-<div id="outline-container-orgc124550" class="outline-2">
-<h2 id="orgc124550"><a href="#orgc124550">Backlinks</a></h2>
-<div class="outline-text-2" id="text-orgc124550">
+<div id="outline-container-orgf62dba5" class="outline-2">
+<h2 id="orgf62dba5"><a href="#orgf62dba5">Backlinks</a></h2>
+<div class="outline-text-2" id="text-orgf62dba5">
 <ul class="org-ul">
 <li><a href="./20251211T084518--kdoc-502-jsonbはjsonより読み出しが速く、この例では書き込みも速かった__permanent.html">KDOC 502: jsonbはjsonより読み出しが速く、この例では書き込みも速かった</a></li>
 <li><a href="./20260114T085151--kdoc-529-状態ごとのcomponentは読み込みに、1つにまとめると書き込みに有利__permanent.html">KDOC 529: 状態ごとのComponentは読み込みに、1つにまとめると書き込みに有利</a></li>

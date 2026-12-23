@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- 2026-12-21 月 01:26 -->
+<!-- 2026-12-24 木 00:27 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>KDOC 5: fmtを読む</title>
@@ -67,16 +67,16 @@ fmtはGoの標準ライブラリの1つで、文字の出力に関する機能�
 <li>テストを使って関数の使い方を確かめる</li>
 <li>デバッガーを使って順に追う</li>
 </ul>
-<div id="outline-container-org58c380b" class="outline-2">
-<h2 id="org58c380b"><a href="#org58c380b">memo</a></h2>
-<div class="outline-text-2" id="text-org58c380b">
+<div id="outline-container-org4ea1048" class="outline-2">
+<h2 id="org4ea1048"><a href="#org4ea1048">memo</a></h2>
+<div class="outline-text-2" id="text-org4ea1048">
 <p>
 printとformatがある。
 </p>
 </div>
-<div id="outline-container-org300b1e4" class="outline-3">
-<h3 id="org300b1e4"><a href="#org300b1e4">Stateインターフェース</a></h3>
-<div class="outline-text-3" id="text-org300b1e4">
+<div id="outline-container-orgd06222e" class="outline-3">
+<h3 id="orgd06222e"><a href="#orgd06222e">Stateインターフェース</a></h3>
+<div class="outline-text-3" id="text-orgd06222e">
 <div class="org-src-container">
 <pre class="src src-go"><code>type State interface {
 	Write(b []byte) (n int, err error)
@@ -92,9 +92,9 @@ pp構造体がこれを満たしている。
 </p>
 </div>
 </div>
-<div id="outline-container-orgce0b29d" class="outline-3">
-<h3 id="orgce0b29d"><a href="#orgce0b29d">pp構造体</a></h3>
-<div class="outline-text-3" id="text-orgce0b29d">
+<div id="outline-container-orgb6adb4f" class="outline-3">
+<h3 id="orgb6adb4f"><a href="#orgb6adb4f">pp構造体</a></h3>
+<div class="outline-text-3" id="text-orgb6adb4f">
 <p>
 ppはプリンターの状態を持つ構造体。
 ppはfmtをフィールドに持っている。fmtは構造体で、printfで使われるフォーマッター。各種フラグやwidthを持っている。
@@ -114,9 +114,9 @@ precisionはそういうオプションがあって、小数精度ってこと�
 </p>
 </div>
 </div>
-<div id="outline-container-orge445370" class="outline-3">
-<h3 id="orge445370"><a href="#orge445370">GoStringer</a></h3>
-<div class="outline-text-3" id="text-orge445370">
+<div id="outline-container-orgba35c24" class="outline-3">
+<h3 id="orgba35c24"><a href="#orgba35c24">GoStringer</a></h3>
+<div class="outline-text-3" id="text-orgba35c24">
 <p>
 型定義したものの出力をするためのものらしい。フォーマット%#vとかで出てくるやつ。実装してみると、%#vはGoString()で上書きされた。%fはどちらも使わない。PrintlnではString()が使用された。
 </p>
@@ -161,9 +161,9 @@ func main() {
 </div>
 </div>
 </div>
-<div id="outline-container-org55f5168" class="outline-3">
-<h3 id="org55f5168"><a href="#org55f5168">printの種類</a></h3>
-<div class="outline-text-3" id="text-org55f5168">
+<div id="outline-container-orgb536e72" class="outline-3">
+<h3 id="orgb536e72"><a href="#orgb536e72">printの種類</a></h3>
+<div class="outline-text-3" id="text-orgb536e72">
 <ul class="org-ul">
 <li>出力先</li>
 <li>フォーマットを取るもの</li>
@@ -180,9 +180,9 @@ doPrintln()はdoPrint()の改行する版で、だいたい最後にp.buf.writeB
 </p>
 </div>
 </div>
-<div id="outline-container-org8047d96" class="outline-3">
-<h3 id="org8047d96"><a href="#org8047d96">fmtとprinter</a></h3>
-<div class="outline-text-3" id="text-org8047d96">
+<div id="outline-container-orgf040bd6" class="outline-3">
+<h3 id="orgf040bd6"><a href="#orgf040bd6">fmtとprinter</a></h3>
+<div class="outline-text-3" id="text-orgf040bd6">
 <p>
 ppのメソッドのいくつかは、同名のfmtにある関数へ移譲している。
 </p>
@@ -192,9 +192,9 @@ signed integerは符号付き整数。
 </p>
 </div>
 </div>
-<div id="outline-container-org2445c88" class="outline-3">
-<h3 id="org2445c88"><a href="#org2445c88">多くのfmt{型}関数</a></h3>
-<div class="outline-text-3" id="text-org2445c88">
+<div id="outline-container-org9ff9a6e" class="outline-3">
+<h3 id="org9ff9a6e"><a href="#org9ff9a6e">多くのfmt{型}関数</a></h3>
+<div class="outline-text-3" id="text-org9ff9a6e">
 <p>
 fmtInteger()は長い関数。各オプションの処理をしているように見える。基数の数で分岐したり、プレフィクスによって変えたり。rune型のverbによって条件分岐する。fmtのintegerに移譲する。基数によって引数を変えてる。
 float、complex, string&hellip;。それぞれオプションがあるかで分岐する。実際にbufに書き込みしてるのは、このfmt{型}関数のようだ。で、最終的には、たとえばFprint()の場合は関数内でwriterに書き込んで処理が完了する。途中まではpp構造体のbufフィールドで持っておく。
@@ -225,25 +225,25 @@ verbはどうやって渡されるか。例えば%#vの、 <code>v</code> の部
 </p>
 </div>
 </div>
-<div id="outline-container-orge400373" class="outline-3">
-<h3 id="orge400373"><a href="#orge400373">print時の全体の流れ</a></h3>
-<div class="outline-text-3" id="text-orge400373">
+<div id="outline-container-org45ebc0e" class="outline-3">
+<h3 id="org45ebc0e"><a href="#org45ebc0e">print時の全体の流れ</a></h3>
+<div class="outline-text-3" id="text-org45ebc0e">
 <p>
 つまりFprintf(),Sprintf()&hellip; -&gt; doPrint() -&gt; printArg() -&gt; fmtInteger(), fmtString()&hellip;という感じ。
 </p>
 </div>
 </div>
-<div id="outline-container-org42abfe4" class="outline-3">
-<h3 id="org42abfe4"><a href="#org42abfe4">printArg()でverbを渡すのはformat系のみ</a></h3>
-<div class="outline-text-3" id="text-org42abfe4">
+<div id="outline-container-orgbdf02a6" class="outline-3">
+<h3 id="orgbdf02a6"><a href="#orgbdf02a6">printArg()でverbを渡すのはformat系のみ</a></h3>
+<div class="outline-text-3" id="text-orgbdf02a6">
 <p>
 printArg()で、verbを伝播して渡すのはdoPrintf()系のみ。doPrint()では、printArg(arg, &rsquo;v&rsquo;)と固定オプションを指定する扱いになっている。
 </p>
 </div>
 </div>
-<div id="outline-container-org66ccf06" class="outline-3">
-<h3 id="org66ccf06"><a href="#org66ccf06">doPrint()</a></h3>
-<div class="outline-text-3" id="text-org66ccf06">
+<div id="outline-container-orgeb0b835" class="outline-3">
+<h3 id="orgeb0b835"><a href="#orgeb0b835">doPrint()</a></h3>
+<div class="outline-text-3" id="text-orgeb0b835">
 <p>
 anyの引数に対してループ回してる。複数引数が渡されたときはそれぞれを表示するからな。
 doPrint(&ldquo;aa&rdquo;, &ldquo;bb&rdquo;) だと <code>aa bb</code> みたく1文字空けて表示する。
@@ -254,9 +254,9 @@ anyの引数に対してループを作り、それぞれに <code>p.printArg(ar
 </p>
 </div>
 </div>
-<div id="outline-container-org5d44e05" class="outline-3">
-<h3 id="org5d44e05"><a href="#org5d44e05">trucateString</a></h3>
-<div class="outline-text-3" id="text-org5d44e05">
+<div id="outline-container-org056147f" class="outline-3">
+<h3 id="org056147f"><a href="#org056147f">trucateString</a></h3>
+<div class="outline-text-3" id="text-org056147f">
 <p>
 手頃そうな関数を調べてみる。左から数えた文字数で切るtruncateString()。例えば指定文字数が2文字だと、 <code>"aaaa" -&gt; "aa"</code> とするような非常に単純な機能。しかし実装は一見ぱっと見でわかりにくい。最初はスライスの記法だけでいけるように見える。これは桁の方が文字数より多いケースに対応している。普通にスライス記法で書くとindex out of rangeエラーになるだろう。
 </p>
@@ -290,9 +290,9 @@ func main() {
 </div>
 </div>
 </div>
-<div id="outline-container-orgdf0189b" class="outline-3">
-<h3 id="orgdf0189b"><a href="#orgdf0189b">truncate(バイト列バージョン)</a></h3>
-<div class="outline-text-3" id="text-orgdf0189b">
+<div id="outline-container-org82b5ffd" class="outline-3">
+<h3 id="org82b5ffd"><a href="#org82b5ffd">truncate(バイト列バージョン)</a></h3>
+<div class="outline-text-3" id="text-org82b5ffd">
 <p>
 バイト列バージョン。文字エンコードが絡むのでちょっと処理が増えるが基本は同じ。
 </p>
@@ -341,9 +341,9 @@ func main() {
 </div>
 </div>
 </div>
-<div id="outline-container-org693b318" class="outline-3">
-<h3 id="org693b318"><a href="#org693b318">precisionの指定方法</a></h3>
-<div class="outline-text-3" id="text-org693b318">
+<div id="outline-container-org6ff0782" class="outline-3">
+<h3 id="org6ff0782"><a href="#org6ff0782">precisionの指定方法</a></h3>
+<div class="outline-text-3" id="text-org6ff0782">
 <p>
 小数精度の指定方法。
 </p>
@@ -354,9 +354,9 @@ func main() {
 </div>
 </div>
 </div>
-<div id="outline-container-org16ef03d" class="outline-3">
-<h3 id="org16ef03d"><a href="#org16ef03d">フォーマットの対応付けはどうやってるか</a></h3>
-<div class="outline-text-3" id="text-org16ef03d">
+<div id="outline-container-orgf0e068a" class="outline-3">
+<h3 id="orgf0e068a"><a href="#orgf0e068a">フォーマットの対応付けはどうやってるか</a></h3>
+<div class="outline-text-3" id="text-orgf0e068a">
 <p>
 フォーマットを解釈するところはわかったが、対応づけてフォーマット文字の部分に文字列を加えている部分がよくわかってない。
 </p>
@@ -366,9 +366,9 @@ doPrintf(format: string, a: any)みたいな感じで呼ばれる。
 </p>
 </div>
 </div>
-<div id="outline-container-orga547e3d" class="outline-3">
-<h3 id="orga547e3d"><a href="#orga547e3d">それぞれの構造体の役割</a></h3>
-<div class="outline-text-3" id="text-orga547e3d">
+<div id="outline-container-org982608d" class="outline-3">
+<h3 id="org982608d"><a href="#org982608d">それぞれの構造体の役割</a></h3>
+<div class="outline-text-3" id="text-org982608d">
 <ul class="org-ul">
 <li>pp(print.go)</li>
 <li>fmt(format.go) ppに埋め込まれる構造体。fmt{型}系メソッドがある</li>
@@ -377,9 +377,9 @@ doPrintf(format: string, a: any)みたいな感じで呼ばれる。
 </ul>
 </div>
 </div>
-<div id="outline-container-org55b1729" class="outline-3">
-<h3 id="org55b1729"><a href="#org55b1729">表示の意味</a></h3>
-<div class="outline-text-3" id="text-org55b1729">
+<div id="outline-container-org5813912" class="outline-3">
+<h3 id="org5813912"><a href="#org5813912">表示の意味</a></h3>
+<div class="outline-text-3" id="text-org5813912">
 <p>
 os.Stdout(/dev/stdout)に書き込むのが、表示の意味。
 結果がすべて出るまでは一時的にpp.bufに入れておき、一気にos.Stdoutに書き込んで表示する。
@@ -390,9 +390,9 @@ os.Stdout(/dev/stdout)に書き込むのが、表示の意味。
 </p>
 </div>
 </div>
-<div id="outline-container-orgafb115e" class="outline-3">
-<h3 id="orgafb115e"><a href="#orgafb115e">References</a></h3>
-<div class="outline-text-3" id="text-orgafb115e">
+<div id="outline-container-org90d0402" class="outline-3">
+<h3 id="org90d0402"><a href="#org90d0402">References</a></h3>
+<div class="outline-text-3" id="text-org90d0402">
 <p>
 読む解くのに文字コード系やバイトに関する知識が必要だった。
 </p>
@@ -404,9 +404,9 @@ os.Stdout(/dev/stdout)に書き込むのが、表示の意味。
 </div>
 </div>
 </div>
-<div id="outline-container-orgbfb3d0b" class="outline-2">
-<h2 id="orgbfb3d0b"><a href="#orgbfb3d0b">関連</a></h2>
-<div class="outline-text-2" id="text-orgbfb3d0b">
+<div id="outline-container-org6a5643d" class="outline-2">
+<h2 id="org6a5643d"><a href="#org6a5643d">関連</a></h2>
+<div class="outline-text-2" id="text-org6a5643d">
 <ul class="org-ul">
 <li>補足: 単なる作業メモで、結論がない。フォーカスがない</li>
 </ul>
