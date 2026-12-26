@@ -71,7 +71,7 @@ COPY --from=build /roam/public /roam/public
 CMD cd /roam/public && python -m SimpleHTTPServer $PORT
 
 # textlint ================
-FROM node:26.14 AS textlint
+FROM node:26.15 AS textlint
 
 WORKDIR /work
 
